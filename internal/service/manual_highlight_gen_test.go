@@ -556,12 +556,22 @@ func TestStartLocalHighlightGenerationIncremental(t *testing.T) {
 	cfg.App.FFprobePath = filepath.Join(t.TempDir(), "no-such-ffprobe")
 	cfg.App.FFmpegPath = filepath.Join(t.TempDir(), "no-such-ffmpeg")
 	now := time.Now()
-	// 已生成旧片：绝不应进入本轮任务
+	// 已生成旧片（侧车完整）：绝不应进入本轮任务
 	if err := db.Create(&model.Media{
 		ID: "mDone", Title: "旧片已生成", FilePath: videoPath,
-		LocalHLStatus: model.LocalHLStatusGenerated, LocalHLDuration: 260,
+		LocalHLStatus: model.LocalHLStatusGenerated, LocalHLDuration: 10,
 		LocalHLGeneratedAt: &now,
 	}).Error; err != nil {
+		t.Fatal(err)
+	}
+	hlDir := filepath.Join(dir, ".highlights")
+	if err := os.MkdirAll(hlDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(hlDir, "甲_01_完整片段.json"), []byte(`{"title":"完整片段"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(hlDir, "甲_01_完整片段.thumb.webp"), []byte("x"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	// 混排目录：目录内有 1 个已生成 + 1 个待生成 → 整目录应被跳过
