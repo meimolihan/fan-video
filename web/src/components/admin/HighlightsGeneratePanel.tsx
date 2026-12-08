@@ -4,7 +4,6 @@ import {
   FilePlus2,
   FolderSearch,
   Gauge,
-  RefreshCw,
   Rocket,
   ShieldCheck,
   Sparkles,
@@ -25,6 +24,7 @@ import {
   type HighlightStorageStats,
   type LocalHighlightGenStatus,
   type LocalHighlightScanReport,
+  type LocalHighlightVerifyReport,
   type ManualHighlightReport,
 } from '@/api/mediaAnalysis'
 import { formatErrMsg } from '@/utils/error'
@@ -179,8 +179,7 @@ export default function HighlightsGeneratePanel() {
   const [stopping, setStopping] = useState(false)
   const [clearing, setClearing] = useState(false)
   const [deleting, setDeleting] = useState(false)
-  const [refreshing, setRefreshing] = useState(false)
-  const [verifying, setVerifying] = useState(false)
+  const [checkupLoading, setCheckupLoading] = useState(false)
   const [showStopConfirm, setShowStopConfirm] = useState(false)
   const [showClearConfirm, setShowClearConfirm] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
@@ -189,14 +188,13 @@ export default function HighlightsGeneratePanel() {
   const [pendingList, setPendingList] = useState<HighlightPendingVideo[]>([])
   const [pendingLoading, setPendingLoading] = useState(false)
 
-  const [showAudit, setShowAudit] = useState(false)
+  const [showCheckup, setShowCheckup] = useState(false)
   const [auditReport, setAuditReport] = useState<HighlightAuditReport | null>(null)
-  const [auditLoading, setAuditLoading] = useState(false)
+  const [verifyReport, setVerifyReport] = useState<LocalHighlightVerifyReport | null>(null)
+  const [importReport, setImportReport] = useState<ManualHighlightReport | null>(null)
+  const [checkupErrors, setCheckupErrors] = useState<string[]>([])
   const [auditCleaning, setAuditCleaning] = useState(false)
   const [includeAssets, setIncludeAssets] = useState(true)
-
-  const [importReport, setImportReport] = useState<ManualHighlightReport | null>(null)
-  const [showImportReport, setShowImportReport] = useState(false)
 
   const prevRunningRef = useRef(false)
 
@@ -356,60 +354,36 @@ export default function HighlightsGeneratePanel() {
     }
   }
 
-  const handleVerify = async () => {
-    setVerifying(true)
+  // 一键体检：校验本地状态 → 导入手动片段 → 完整性检查 + 目录扫描。
+  // 每步独立捕获错误，避免一步失败导致后续检查无法进行；结果统一在报告弹窗展示。
+  const handleCheckup = async () => {
+    setCheckupLoading(true)
+    setShowCheckup(true)
+    setVerifyReport(null)
+    setImportReport(null)
+    setAuditReport(null)
+    setCheckupErrors([])
+    const errors: string[] = []
+
     try {
       const response = await mediaAnalysisApi.verifyLocalHighlights()
-      const report = response.data.data
+      setVerifyReport(response.data.data || null)
       invalidateMediaListCaches()
-      await refreshScan()
-      toast.success(`校验完成：检查 ${report.total_checked} 个，修复 ${report.repaired} 个，补记 ${report.completed} 个`)
     } catch (error) {
-      toast.error(formatErrMsg(error, '校验本地精彩片段失败'))
-    } finally {
-      setVerifying(false)
+      errors.push(formatErrMsg(error, '校验本地状态失败'))
     }
-  }
 
-  const handleImportManual = async () => {
-    const response = await mediaAnalysisApi.importManualHighlights()
-    setImportReport(response.data.data || null)
-    toast.success(response.data.message || '手动片段导入完成')
-    invalidateMediaListCaches()
-    setShowImportReport(true)
-  }
-
-  const handleRefresh = async () => {
-    setRefreshing(true)
     try {
-      await refreshLocalStatus()
-      await handleImportManual()
-      await refreshLocalStatus()
-      await refreshScan()
+      const response = await mediaAnalysisApi.importManualHighlights()
+      setImportReport(response.data.data || null)
+      invalidateMediaListCaches()
     } catch (error) {
-      toast.error(formatErrMsg(error, '刷新目录并导入手动片段失败'))
-    } finally {
-      setRefreshing(false)
+      errors.push(formatErrMsg(error, '导入手动片段失败'))
     }
-  }
 
-  const openPending = async () => {
-    setShowPending(true)
-    setPendingLoading(true)
-    try {
-      const response = await mediaAnalysisApi.getPendingHighlightVideos()
-      setPendingList(response.data.data || [])
-    } catch {
-      setPendingList([])
-    } finally {
-      setPendingLoading(false)
-    }
-  }
+    // 两次写操作后统一刷新一次状态与扫描，避免重复的中间态请求。
+    await Promise.allSettled([refreshLocalStatus(), refreshScan(), refreshStats()])
 
-  // 合并两种方式的检查：批量完整性报告 + 本地目录扫描问题
-  const openAudit = async () => {
-    setShowAudit(true)
-    setAuditLoading(true)
     try {
       const [auditResult, scanResult] = await Promise.allSettled([
         mediaAnalysisApi.getHighlightAudit(),
@@ -426,15 +400,36 @@ export default function HighlightsGeneratePanel() {
           },
         )
       } else {
-        setAuditReport(null)
-        toast.error(formatErrMsg(auditResult.reason, '完整性检查失败'))
-        setShowAudit(false)
+        errors.push(formatErrMsg(auditResult.reason, '完整性检查失败'))
       }
       if (scanResult.status === 'fulfilled') {
         setScan(scanResult.value.data.data || null)
+      } else {
+        errors.push(formatErrMsg(scanResult.reason, '目录扫描失败'))
       }
+    } catch (error) {
+      errors.push(formatErrMsg(error, '完整性检查失败'))
+    }
+
+    setCheckupErrors(errors)
+    if (errors.length > 0) {
+      toast.error(`体检部分未完成：${errors[0]}`)
+    } else {
+      toast.success('一键体检完成')
+    }
+    setCheckupLoading(false)
+  }
+
+  const openPending = async () => {
+    setShowPending(true)
+    setPendingLoading(true)
+    try {
+      const response = await mediaAnalysisApi.getPendingHighlightVideos()
+      setPendingList(response.data.data || [])
+    } catch {
+      setPendingList([])
     } finally {
-      setAuditLoading(false)
+      setPendingLoading(false)
     }
   }
 
@@ -444,7 +439,7 @@ export default function HighlightsGeneratePanel() {
     try {
       const response = await mediaAnalysisApi.cleanBrokenHighlights(includeAssets)
       toast.success(response.data.message || '清理完成')
-      setShowAudit(false)
+      setShowCheckup(false)
       await refreshStats()
       await refreshScan()
     } catch (error) {
@@ -458,9 +453,11 @@ export default function HighlightsGeneratePanel() {
   const processed = batchStatus?.processed || 0
   const skipped = batchStatus?.skipped || 0
   const failed = batchStatus?.failed || 0
+  const aborted = batchStatus?.aborted || 0
   const remaining = batchStatus?.remaining ?? 0
   const done = processed + skipped + failed
   const globalPercent = total > 0 ? clampPercent((done / total) * 100) : 0
+  const batchStopped = batchStatus?.status === 'stopped' || (!!batchStatus?.stop_requested && !batchRunning)
   const currentTitle = batchStatus?.current_title || ''
   const currentPercent = clampPercent(batchStatus?.current_progress || 0)
 
@@ -498,52 +495,30 @@ export default function HighlightsGeneratePanel() {
               </Button>
             )}
             {showLocalActions && (
-              <>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => void handleRefresh()}
-                  loading={refreshing}
-                  aria-label="刷新目录并导入手动片段"
-                  title="刷新目录扫描，并将各视频同目录的 .highlights 手工片段导入为手动精彩片段"
-                >
-                  <RefreshCw size={14} className={refreshing ? 'animate-spin' : undefined} />
-                  <span className="hidden md:inline">刷新</span>
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => void handleVerify()}
-                  loading={verifying}
-                  title="对照磁盘产物校验已生成状态：修复「已生成但产物被删」和「有产物未记已生成」两类不一致，不触发探测、速度很快"
-                  aria-label="校验本地精彩片段一致性"
-                >
-                  <ShieldCheck size={14} />
-                  <span className="hidden md:inline">校验</span>
-                </Button>
-                <Button
-                  variant="danger"
-                  size="sm"
-                  onClick={() => setShowDeleteConfirm(true)}
-                  disabled={starting}
-                  title="删除本地生成的 .highlights 文件并清除对应手动精彩片段记录"
-                  aria-label="删除本地生成的精彩片段"
-                >
-                  <Trash2 size={14} />
-                  <span className="hidden md:inline">删除本地</span>
-                </Button>
-              </>
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => setShowDeleteConfirm(true)}
+                disabled={starting}
+                title="删除本地生成的 .highlights 文件并清除对应手动精彩片段记录"
+                aria-label="删除本地生成的精彩片段"
+              >
+                <Trash2 size={14} />
+                <span className="hidden md:inline">删除本地</span>
+              </Button>
             )}
             {!running && (
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => void openAudit()}
-                aria-label="检查完整性"
-                title="检查已生成片段的完整性（源视频缺失 / 产物文件缺失 / 孤儿缓存目录 / 本地目录扫描）"
+                onClick={() => void handleCheckup()}
+                loading={checkupLoading}
+                aria-label="一键体检：校验本地状态、导入手动片段并检查完整性"
+                title="依次校验本地状态、导入手动片段、检查全库完整性，并在报告中汇总结果"
               >
-                <RefreshCw size={14} className={auditLoading ? 'animate-spin' : undefined} />
-                <span className="hidden md:inline">检查完整性</span>
+                <ShieldCheck size={14} />
+                <span className="hidden md:inline">一键体检</span>
+                <span className="md:hidden">体检</span>
               </Button>
             )}
             {showBatchActions && (
@@ -616,15 +591,21 @@ export default function HighlightsGeneratePanel() {
               <>
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-[var(--nv-text-primary)]">全局进度</h3>
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--nv-text-primary)]">
+                      全局进度
+                      {batchStatus?.stop_requested && (
+                        <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-xs font-normal text-amber-700 dark:text-amber-300">停止中…</span>
+                      )}
+                    </h3>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-[var(--nv-text-secondary)]">
                       <span className="whitespace-nowrap">视频总数 <b className="text-[var(--nv-text-primary)]">{total}</b></span>
                       <span className="whitespace-nowrap">已生成 <b className="text-[var(--nv-status-success)]">{processed}</b></span>
                       <span className="whitespace-nowrap">未处理 <b className="text-[var(--nv-text-primary)]">{remaining}</b></span>
-                      {(skipped > 0 || failed > 0) && (
+                      {(skipped > 0 || failed > 0 || aborted > 0) && (
                         <span className="whitespace-nowrap text-[var(--nv-text-tertiary)]">
                           跳过 {skipped}
                           {failed > 0 && <> · 失败 {failed}</>}
+                          {aborted > 0 && <> · 已取消 {aborted}</>}
                         </span>
                       )}
                     </div>
@@ -820,7 +801,7 @@ export default function HighlightsGeneratePanel() {
                       <p className="text-sm text-[var(--nv-text-tertiary)]">媒体库中尚未发现视频目录。</p>
                     ) : (
                       <p className="rounded-[var(--nv-radius-control)] border border-[var(--nv-border)] px-3 py-2 text-xs leading-5 text-[var(--nv-text-tertiary)]">
-                        增量模式：只处理待生成/失败的影片，已生成的旧影片不会再被探测。同目录多个视频会跳过（将视频移入独立目录即可）；「校验」可修复产物被删后的状态不一致。
+                        增量模式：只处理待生成/失败的影片，已生成的旧影片不会再被探测。同目录多个视频会跳过（将视频移入独立目录即可）；「一键体检」可修复产物被删后的状态不一致。
                       </p>
                     )}
                   </>
@@ -832,8 +813,10 @@ export default function HighlightsGeneratePanel() {
               <div className="border-t border-[var(--nv-border)] pt-3">
                 {batchStatus?.finished_at ? (
                   <p className="text-xs text-[var(--nv-text-tertiary)]">
-                    上次全库批量完成于 {new Date(batchStatus.finished_at).toLocaleString('zh-CN')}：成功 {processed} · 跳过 {skipped}
+                    上次全库批量{batchStopped ? '已停止' : '完成'}于 {new Date(batchStatus.finished_at).toLocaleString('zh-CN')}：
+                    成功 {processed} · 跳过 {skipped}
                     {failed > 0 && <> · 失败 {failed}</>}
+                    {aborted > 0 && <> · 未处理 {aborted}</>}
                   </p>
                 ) : (
                   <p className="text-xs text-[var(--nv-text-tertiary)]">
@@ -1022,66 +1005,124 @@ export default function HighlightsGeneratePanel() {
         </Modal>
       )}
 
-      {showAudit && (
-        <Modal open size="md" ariaLabel="片段完整性检查" onClose={() => { if (!auditCleaning) setShowAudit(false) }}>
+      {showCheckup && (
+        <Modal open size="md" ariaLabel="精彩片段体检报告" onClose={() => { if (!auditCleaning && !checkupLoading) setShowCheckup(false) }}>
           <ModalHeader
-            title="片段完整性检查"
-            description="合并检查两种生成方式：源视频是否仍存在、缩略图/预览产物是否缺失、缓存目录是否有残留，以及本地生成方式下的多视频目录问题。"
-            onClose={() => setShowAudit(false)}
+            title="精彩片段体检报告"
+            description="依次完成：校验本地状态 → 导入手动片段 → 检查全库完整性。修复与导入结果、发现的问题均汇总在此。"
+            onClose={() => { if (!auditCleaning && !checkupLoading) setShowCheckup(false) }}
           />
           <ModalBody>
-            {auditLoading ? (
-              <p className="text-sm text-[var(--nv-text-tertiary)]">正在扫描全库片段与本地目录…</p>
-            ) : !auditReport ? (
+            {checkupLoading ? (
+              <p className="text-sm text-[var(--nv-text-tertiary)]">正在校验、导入并检查全库片段，请稍候…</p>
+            ) : (!verifyReport && !importReport && !auditReport) ? (
               <p className="text-sm text-[var(--nv-text-tertiary)]">暂无检查结果。</p>
             ) : (
               <div className="space-y-4">
-                <p className="text-xs leading-5 text-[var(--nv-text-tertiary)]">
-                  库内共 {auditReport.total_videos} 个本地视频，其中 {auditReport.with_highlights} 个已生成片段并纳入本次完整性检查。
-                  {auditReport.total_videos > auditReport.with_highlights && (
-                    <>其余 {auditReport.total_videos - auditReport.with_highlights} 个尚未生成片段，不在本报告范围内，可执行「生成精彩片段」补齐。</>
-                  )}
-                </p>
+                {checkupErrors.length > 0 && (
+                  <div className="rounded-[var(--nv-radius-control)] border border-[var(--nv-status-warning)] bg-[color-mix(in_srgb,var(--nv-status-warning)_7%,transparent)] p-3">
+                    <p className="text-xs font-medium text-[var(--nv-status-warning)]">以下步骤未完成</p>
+                    <ul className="mt-1 space-y-0.5 text-xs text-[var(--nv-text-secondary)]">
+                      {checkupErrors.map((message, index) => <li key={index}>· {message}</li>)}
+                    </ul>
+                  </div>
+                )}
 
-                <AuditIssueSection
-                  title={`源视频已删除（${auditReport.source_missing.length}）`}
-                  emptyText="没有源视频缺失的问题。"
-                  items={auditReport.source_missing}
-                />
-                <AuditIssueSection
-                  title={`片段文件缺失（${auditReport.assets_missing.length}）`}
-                  emptyText="没有产物文件缺失的问题。"
-                  items={auditReport.assets_missing}
-                />
-                <AuditIssueSection
-                  title={`孤儿缓存目录（${auditReport.orphan_caches.length}）`}
-                  emptyText="没有孤儿缓存目录。"
-                  items={auditReport.orphan_caches}
-                />
+                {verifyReport && (
+                  <div>
+                    <h4 className="text-sm font-semibold text-[var(--nv-text-primary)]">① 本地状态校验</h4>
+                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      <ResultStat label="检查" value={verifyReport.total_checked} />
+                      <ResultStat label="修复" value={verifyReport.repaired} />
+                      <ResultStat label="补记" value={verifyReport.completed} />
+                      <ResultStat label="错误" value={verifyReport.errors} />
+                    </div>
+                  </div>
+                )}
 
-                <LocalSkipSection items={skippedList} />
+                {importReport && (
+                  <div>
+                    <h4 className="text-sm font-semibold text-[var(--nv-text-primary)]">② 手动片段导入</h4>
+                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      <ResultStat label="目录数" value={importReport.dirs_found} />
+                      <ResultStat label="涉及视频" value={importReport.media_scanned} />
+                      <ResultStat label="导入片段" value={importReport.clips_imported} />
+                      <ResultStat label="跳过片段" value={importReport.clips_skipped} />
+                    </div>
+                    {importReport.skipped && importReport.skipped.length > 0 && (
+                      <div className="mt-3">
+                        <p className="text-xs text-[var(--nv-status-warning)]">跳过的片段（无法归属到视频）</p>
+                        <ul className="mt-1 max-h-32 space-y-1 overflow-y-auto pr-1">
+                          {importReport.skipped.map((item, index) => (
+                            <li key={index} className="rounded-[var(--nv-radius-control)] border border-[var(--nv-border)] px-2 py-1 text-xs">
+                              <span className="break-all text-[var(--nv-text-secondary)]" title={item.path}>{item.path}</span>
+                              <span className="ml-1 text-[var(--nv-text-tertiary)]">{item.reason}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
 
-                {(auditReport.source_missing.length > 0 || auditReport.orphan_caches.length > 0 || auditReport.assets_missing.length > 0) && (
-                  <label className="flex cursor-pointer items-start gap-2 rounded-[var(--nv-radius-control)] border border-[var(--nv-border)] p-3">
-                    <input
-                      type="checkbox"
-                      checked={includeAssets}
-                      onChange={(e) => setIncludeAssets(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 accent-[var(--nv-accent)]"
-                      disabled={auditCleaning}
+                {auditReport ? (
+                  <>
+                    <div>
+                      <h4 className="text-sm font-semibold text-[var(--nv-text-primary)]">③ 完整性检查</h4>
+                      <p className="mt-1 text-xs leading-5 text-[var(--nv-text-tertiary)]">
+                        库内共 {auditReport.total_videos} 个本地视频，其中 {auditReport.with_highlights} 个已生成片段并纳入本次检查。
+                        {auditReport.total_videos > auditReport.with_highlights && (
+                          <>其余 {auditReport.total_videos - auditReport.with_highlights} 个尚未生成片段，不在本报告范围内，可执行「生成精彩片段」补齐。</>
+                        )}
+                      </p>
+                    </div>
+
+                    <AuditIssueSection
+                      title={`源视频已删除（${auditReport.source_missing.length}）`}
+                      emptyText="没有源视频缺失的问题。"
+                      items={auditReport.source_missing}
                     />
-                    <span className="text-xs leading-5 text-[var(--nv-text-secondary)]">
-                      同时清理「片段文件缺失」项（推荐）
-                      ——删除其片段记录后，下次生成会自动重新生成完整内容。
-                    </span>
-                  </label>
+                    <AuditIssueSection
+                      title={`片段文件缺失（${auditReport.assets_missing.length}）`}
+                      emptyText="没有产物文件缺失的问题。"
+                      items={auditReport.assets_missing}
+                    />
+                    <AuditIssueSection
+                      title={`孤儿缓存目录（${auditReport.orphan_caches.length}）`}
+                      emptyText="没有孤儿缓存目录。"
+                      items={auditReport.orphan_caches}
+                    />
+
+                    <LocalSkipSection items={skippedList} />
+
+                    {(auditReport.source_missing.length > 0 || auditReport.orphan_caches.length > 0 || auditReport.assets_missing.length > 0) && (
+                      <label className="flex cursor-pointer items-start gap-2 rounded-[var(--nv-radius-control)] border border-[var(--nv-border)] p-3">
+                        <input
+                          type="checkbox"
+                          checked={includeAssets}
+                          onChange={(e) => setIncludeAssets(e.target.checked)}
+                          className="mt-0.5 h-4 w-4 accent-[var(--nv-accent)]"
+                          disabled={auditCleaning}
+                        />
+                        <span className="text-xs leading-5 text-[var(--nv-text-secondary)]">
+                          同时清理「片段文件缺失」项（推荐）
+                          ——删除其片段记录后，下次生成会自动重新生成完整内容。
+                        </span>
+                      </label>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-xs text-[var(--nv-text-tertiary)]">完整性检查未完成，请查看上方错误提示。</p>
                 )}
               </div>
             )}
           </ModalBody>
           <ModalFooter>
-            <Button variant="ghost" size="sm" onClick={() => setShowAudit(false)} disabled={auditCleaning}>
+            <Button variant="ghost" size="sm" onClick={() => setShowCheckup(false)} disabled={auditCleaning}>
               关闭
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => void handleCheckup()} loading={checkupLoading} disabled={auditCleaning}>
+              重新体检
             </Button>
             {auditReport && (auditReport.source_missing.length > 0 || auditReport.orphan_caches.length > 0 || (includeAssets && auditReport.assets_missing.length > 0)) && (
               <Button variant="danger" size="sm" loading={auditCleaning} onClick={() => void handleCleanBroken()}>
@@ -1092,39 +1133,6 @@ export default function HighlightsGeneratePanel() {
         </Modal>
       )}
 
-      {showImportReport && importReport && (
-        <Modal open size="md" ariaLabel="手动片段导入结果" onClose={() => setShowImportReport(false)}>
-          <ModalHeader
-            title="手动片段导入完成"
-            description="已扫描各视频同目录的 .highlights/ 目录，将手工 ffmpeg 剪辑的片段导入为「手动」精彩片段。重复导入会整体刷新手动片段，但不会覆盖自动生成结果。"
-            onClose={() => setShowImportReport(false)}
-          />
-          <ModalBody>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <ResultStat label="目录数" value={importReport.dirs_found} />
-              <ResultStat label="涉及视频" value={importReport.media_scanned} />
-              <ResultStat label="导入片段" value={importReport.clips_imported} />
-              <ResultStat label="跳过片段" value={importReport.clips_skipped} />
-            </div>
-            {importReport.skipped && importReport.skipped.length > 0 && (
-              <div className="mt-4">
-                <h4 className="text-sm font-semibold text-[var(--nv-status-warning)]">跳过的片段（无法归属到视频）</h4>
-                <ul className="mt-1.5 max-h-44 space-y-1.5 overflow-y-auto pr-1">
-                  {importReport.skipped.map((item, index) => (
-                    <li key={index} className="rounded-[var(--nv-radius-control)] border border-[var(--nv-border)] px-3 py-1.5 text-xs">
-                      <p className="break-all font-medium text-[var(--nv-text-primary)]" title={item.path}>{item.path}</p>
-                      <p className="mt-0.5 text-[var(--nv-text-tertiary)]">{item.reason}</p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </ModalBody>
-          <ModalFooter>
-            <Button variant="ghost" size="sm" onClick={() => setShowImportReport(false)}>关闭</Button>
-          </ModalFooter>
-        </Modal>
-      )}
     </>
   )
 }

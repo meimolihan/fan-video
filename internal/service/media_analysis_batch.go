@@ -19,6 +19,13 @@ const (
 	BatchHighlightModeBalanced    = "balanced"
 	BatchHighlightModePerformance = "performance"
 
+	// 批量任务的对外状态。stopped 表示用户主动停止且已收敛完成，
+	// 与 completed 区分，便于前端显示「已停止 · 未处理 N 部」。
+	BatchHighlightStatusIdle      = "idle"
+	BatchHighlightStatusRunning   = "running"
+	BatchHighlightStatusStopped   = "stopped"
+	BatchHighlightStatusCompleted = "completed"
+
 	// batchHighlightMaxPerformanceWorkers 性能模式的最大并行影片数，
 	// 适配 4 核级 NAS 配额，避免把转码/播放在线体验挤死。
 	batchHighlightMaxPerformanceWorkers = 3
@@ -61,6 +68,7 @@ var ErrBatchNotFound = errors.New("当前没有正在进行的批量任务")
 // BatchHighlightStatus 批量生成精彩片段的全局进度快照。
 type BatchHighlightStatus struct {
 	Running         bool       `json:"running"`
+	Status          string     `json:"status"`      // idle / running / stopped / completed
 	Mode            string     `json:"mode"`        // balanced / performance（最近一次启动所用模式）
 	Parallelism     int        `json:"parallelism"` // 本模式的并行影片数
 	StopRequested   bool       `json:"stop_requested"`
@@ -68,6 +76,7 @@ type BatchHighlightStatus struct {
 	Processed       int        `json:"processed"` // 本轮成功生成（含停止时保存的当前任务）
 	Skipped         int        `json:"skipped"`   // 已有片段/不支持/文件缺失
 	Failed          int        `json:"failed"`
+	Aborted         int        `json:"aborted"`   // 因停止而未处理的影片（含已出队但未开始的）
 	Remaining       int        `json:"remaining"`
 	CurrentMediaID  string     `json:"current_media_id"`
 	CurrentTitle    string     `json:"current_title"`
@@ -80,6 +89,7 @@ type BatchHighlightStatus struct {
 type batchHighlightState struct {
 	mu              sync.Mutex
 	running         bool
+	status          string
 	mode            string
 	parallelism     int
 	stopRequested   bool
@@ -87,6 +97,7 @@ type batchHighlightState struct {
 	processed       int
 	skipped         int
 	failed          int
+	aborted         int
 	currentMediaID  string
 	currentTitle    string
 	currentProgress float64
@@ -98,9 +109,18 @@ func (s *MediaAnalysisService) snapshotBatch() BatchHighlightStatus {
 	st := &s.batch
 	st.mu.Lock()
 	defer st.mu.Unlock()
-	done := st.processed + st.skipped + st.failed
+	done := st.processed + st.skipped + st.failed + st.aborted
+	remaining := st.total - done
+	if remaining < 0 {
+		remaining = 0
+	}
+	status := st.status
+	if status == "" {
+		status = BatchHighlightStatusIdle
+	}
 	return BatchHighlightStatus{
 		Running:         st.running,
+		Status:          status,
 		Mode:            st.mode,
 		Parallelism:     st.parallelism,
 		StopRequested:   st.stopRequested,
@@ -108,7 +128,8 @@ func (s *MediaAnalysisService) snapshotBatch() BatchHighlightStatus {
 		Processed:       st.processed,
 		Skipped:         st.skipped,
 		Failed:          st.failed,
-		Remaining:       st.total - done,
+		Aborted:         st.aborted,
+		Remaining:       remaining,
 		CurrentMediaID:  st.currentMediaID,
 		CurrentTitle:    st.currentTitle,
 		CurrentProgress: st.currentProgress,
@@ -165,6 +186,7 @@ func (s *MediaAnalysisService) StartBatchHighlights(mode string) (BatchHighlight
 
 	now := time.Now()
 	s.batch.running = true
+	s.batch.status = BatchHighlightStatusRunning
 	s.batch.mode = mode
 	s.batch.parallelism = workers
 	s.batch.stopRequested = false
@@ -172,6 +194,7 @@ func (s *MediaAnalysisService) StartBatchHighlights(mode string) (BatchHighlight
 	s.batch.processed = 0
 	s.batch.skipped = 0
 	s.batch.failed = 0
+	s.batch.aborted = 0
 	s.batch.currentMediaID = ""
 	s.batch.currentTitle = ""
 	s.batch.currentProgress = 0
@@ -188,15 +211,25 @@ func (s *MediaAnalysisService) StartBatchHighlights(mode string) (BatchHighlight
 }
 
 func (s *MediaAnalysisService) runBatchHighlights(videos []model.Media, workers int) {
+	var wg sync.WaitGroup
+	jobs := make(chan model.Media)
+	jobsClosed := false
 	defer func() {
 		if r := recover(); r != nil {
 			s.logger.Errorf("batch highlights panic: %v", r)
+			// 与用户主动停止同构：未派发的任务不再处理，等在途 worker 退出后再收敛状态。
+			s.batch.mu.Lock()
+			s.batch.stopRequested = true
+			s.batch.mu.Unlock()
+			if !jobsClosed {
+				close(jobs)
+				jobsClosed = true
+			}
+			wg.Wait()
 			s.finishBatch()
 		}
 	}()
 
-	var wg sync.WaitGroup
-	jobs := make(chan model.Media)
 	for i := 0; i < workers; i++ {
 		wg.Add(1)
 		go func() {
@@ -205,6 +238,10 @@ func (s *MediaAnalysisService) runBatchHighlights(videos []model.Media, workers 
 				// 收到停止请求后不再领取新视频；已在处理中的视频会
 				// 照常分析到完成并保留结果（processOneBatchMedia 不感知停止）。
 				if s.isStopRequested() {
+					// 已出队但不再处理，计入 aborted，避免 remaining 卡住。
+					s.batch.mu.Lock()
+					s.batch.aborted++
+					s.batch.mu.Unlock()
 					continue
 				}
 
@@ -232,26 +269,41 @@ func (s *MediaAnalysisService) runBatchHighlights(videos []model.Media, workers 
 			}
 		}()
 	}
-	for _, m := range videos {
+	for i, m := range videos {
 		if s.isStopRequested() {
+			// 当前及之后都未派发；在途 worker 另行累计已出队但被停止的任务。
+			s.batch.mu.Lock()
+			s.batch.aborted += len(videos) - i
+			s.batch.mu.Unlock()
 			break
 		}
 		jobs <- m
 	}
 	close(jobs)
+	jobsClosed = true
 	wg.Wait()
 
 	s.finishBatch()
 	snap := s.snapshotBatch()
-	s.logger.Infof("batch highlights finished mode=%s workers=%d total=%d processed=%d skipped=%d failed=%d",
-		snap.Mode, workers, snap.Total, snap.Processed, snap.Skipped, snap.Failed)
+	s.logger.Infof("batch highlights finished status=%s mode=%s workers=%d total=%d processed=%d skipped=%d failed=%d aborted=%d",
+		snap.Status, snap.Mode, workers, snap.Total, snap.Processed, snap.Skipped, snap.Failed, snap.Aborted)
 }
 
 func (s *MediaAnalysisService) finishBatch() {
 	s.batch.mu.Lock()
 	now := time.Now()
+	processed := s.batch.processed + s.batch.skipped + s.batch.failed
+	stopped := s.batch.stopRequested && (s.batch.aborted > 0 || processed < s.batch.total)
 	s.batch.running = false
-	s.batch.stopRequested = false
+	s.batch.status = BatchHighlightStatusCompleted
+	if stopped {
+		// 保留 stopRequested=true 到下一次启动为止，前端可区分「已停止」与「已完成」。
+		s.batch.status = BatchHighlightStatusStopped
+	} else {
+		s.batch.stopRequested = false
+	}
+	s.batch.currentMediaID = ""
+	s.batch.currentTitle = ""
 	s.batch.currentProgress = 0
 	s.batch.finishedAt = &now
 	s.batch.mu.Unlock()

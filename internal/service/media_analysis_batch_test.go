@@ -26,6 +26,51 @@ func waitBatchIdle(t *testing.T, svc *MediaAnalysisService) BatchHighlightStatus
 	return BatchHighlightStatus{}
 }
 
+func TestBatchHighlightStopStatusConverges(t *testing.T) {
+	svc := &MediaAnalysisService{}
+
+	svc.batch.mu.Lock()
+	svc.batch.running = true
+	svc.batch.status = BatchHighlightStatusRunning
+	svc.batch.stopRequested = true
+	svc.batch.total = 10
+	svc.batch.processed = 3
+	svc.batch.aborted = 7
+	svc.batch.mu.Unlock()
+
+	running := svc.snapshotBatch()
+	if running.Status != BatchHighlightStatusRunning || !running.StopRequested {
+		t.Fatalf("停止中应仍为 running，实际 %+v", running)
+	}
+	if running.Remaining != 0 {
+		t.Fatalf("已处理+已取消应覆盖全部任务，未处理应为 0，实际 %d", running.Remaining)
+	}
+
+	svc.finishBatch()
+	final := svc.snapshotBatch()
+	if final.Status != BatchHighlightStatusStopped {
+		t.Fatalf("停止后状态应为 stopped，实际 %s", final.Status)
+	}
+	if !final.StopRequested {
+		t.Fatal("stopped 状态应保留 stop_requested，直到下一次启动")
+	}
+	if final.Running || final.FinishedAt == nil {
+		t.Fatalf("停止后应结束并写入完成时间: %+v", final)
+	}
+	if final.Processed+final.Aborted != final.Total {
+		t.Fatalf("计数应自洽: %d+%d != %d", final.Processed, final.Aborted, final.Total)
+	}
+
+	// remaining 钳位：异常多计也不应出现负数。
+	svc.batch.mu.Lock()
+	svc.batch.processed = 11
+	svc.batch.aborted = 0
+	svc.batch.mu.Unlock()
+	if got := svc.snapshotBatch().Remaining; got != 0 {
+		t.Fatalf("remaining 应钳位为 0，实际 %d", got)
+	}
+}
+
 func TestBatchHighlightsAndClearAll(t *testing.T) {
 	requireFFmpeg(t)
 	db := setupTestDB(t)

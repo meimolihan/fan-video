@@ -622,7 +622,8 @@ func (s *MediaAnalysisService) runLocalHighlightGeneration(eligible []model.Medi
 		default:
 			s.localHL.failed++
 		}
-		s.localHL.currentDone = s.localHL.currentLike
+		// 当前片段进度由 generateOneLocalMedia 逐片回写真实完成数。
+		// 这里不再强制置为 currentLike：失败/中途停止时进度条应停在真实位置。
 		s.localHL.mu.Unlock()
 	}
 
@@ -712,10 +713,16 @@ func (s *MediaAnalysisService) generateOneLocalMedia(m model.Media) (string, int
 		s.localHL.mu.Unlock()
 	}
 
-	if wrote == 0 {
-		err := errors.New("未写入任何片段文件（缩略图生成失败）")
-		_ = s.mediaRepo.MarkLocalHLFailed(m.ID, err.Error())
-		return "failed", 0, err
+	// 片段未齐（含中途停止、缩略图写入失败）时不能标记 generated：
+	// 保留 pending 让下一次增量生成自动补齐，进度条也停在真实完成数。
+	if wrote < len(segments) {
+		msg := "片段未全部生成（缩略图写入失败），下次可续生成"
+		if s.localHLStopped() {
+			msg = "已停止，剩余片段未生成，下次可续生成"
+		}
+		err := errors.New(msg)
+		_ = s.mediaRepo.MarkLocalHLPending(m.ID)
+		return "failed", wrote, err
 	}
 
 	imported, _, _, importErr := s.importHighlightDir(hlDir, []model.Media{m})

@@ -60,6 +60,7 @@ export type BatchHighlightMode = 'balanced' | 'performance'
 
 export interface BatchHighlightStatus {
   running: boolean
+  status?: 'idle' | 'running' | 'stopped' | 'completed' | string
   mode?: BatchHighlightMode | string
   parallelism?: number
   stop_requested: boolean
@@ -67,6 +68,7 @@ export interface BatchHighlightStatus {
   processed: number
   skipped: number
   failed: number
+  aborted?: number
   remaining: number
   current_media_id: string
   current_title: string
