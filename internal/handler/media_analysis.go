@@ -269,6 +269,16 @@ func (h *MediaAnalysisHandler) ClearAllHighlights(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "已清空全部精彩片段", "media_count": mediaCount, "highlight_count": highlightCount})
 }
 
+// ClearAnalysisHighlights 删除全库批量分析生成的全部产物，不影响本地生成片段。
+func (h *MediaAnalysisHandler) ClearAnalysisHighlights(c *gin.Context) {
+	report, err := h.analysis.ClearAnalysisHighlights()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "删除分析产物失败: " + err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": report, "message": "已删除全库分析生成产物"})
+}
+
 // HighlightStorageStats 返回片段相关表的行数统计（诊断用）。
 func (h *MediaAnalysisHandler) HighlightStorageStats(c *gin.Context) {
 	stats, err := h.analysis.GetHighlightStorageStats()

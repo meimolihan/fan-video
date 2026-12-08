@@ -329,6 +329,14 @@ export interface LocalHighlightCleanupReport {
   files_deleted: number
 }
 
+// 删除「全库批量分析生成」产物的结果报告
+export interface ClearAnalysisReport {
+  media_affected: number
+  highlights_deleted: number
+  cache_dirs_deleted: number
+  errors: number
+}
+
 // 单媒体「生成本地片段」结果：在视频所在目录生成 .highlights 时间线侧车 + 缩略图
 export interface LocalHighlightSingleResult {
   status: 'generated' | 'already' | 'failed' | string
@@ -361,6 +369,9 @@ export const mediaAnalysisApi = {
 
   clearAllHighlights: () =>
     api.delete<{ message: string; media_count: number; highlight_count: number }>('/admin/media-analysis/highlights-all'),
+
+  clearAnalysisHighlights: () =>
+    api.delete<{ data: ClearAnalysisReport; message: string }>('/admin/media-analysis/highlights-analysis'),
 
   getHighlightStorageStats: () =>
     api.get<HighlightStorageStats>('/admin/media-analysis/highlights-stats'),

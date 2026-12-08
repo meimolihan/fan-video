@@ -132,6 +132,7 @@ func registerCoreAPI(
 	api.GET("/admin/media-analysis/batch/status", middleware.AdminOnly(), mediaAnalysis.BatchHighlightsStatus)
 	api.DELETE("/admin/media-analysis/batch", middleware.AdminOnly(), mediaAnalysis.StopBatchHighlights)
 	api.DELETE("/admin/media-analysis/highlights-all", middleware.AdminOnly(), mediaAnalysis.ClearAllHighlights)
+	api.DELETE("/admin/media-analysis/highlights-analysis", middleware.AdminOnly(), mediaAnalysis.ClearAnalysisHighlights)
 	api.GET("/admin/media-analysis/highlights-stats", middleware.AdminOnly(), mediaAnalysis.HighlightStorageStats)
 	api.GET("/admin/media-analysis/highlights-pending", middleware.AdminOnly(), mediaAnalysis.PendingHighlightVideos)
 	api.GET("/admin/media-analysis/highlights-audit", middleware.AdminOnly(), mediaAnalysis.HighlightAudit)

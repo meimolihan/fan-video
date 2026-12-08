@@ -226,6 +226,27 @@ func fileExists(path string) bool {
 	return err == nil && !info.IsDir()
 }
 
+// localHLHasSidecarFiles 轻量检查视频目录 .highlights/ 下是否存在该视频的侧车文件。
+// 与 localHLGenerated 不同：不需要时长参数、不依赖分段计划，只要存在任意一个
+// <stem>_*.json 侧车即认为产物还在。用于时长缓存缺失（duration<=0）时的兜底判定，
+// 避免「无时长记录被盲目信任为 generated」导致片段被删的影片永远进不了候选。
+func localHLHasSidecarFiles(dir, stem string) bool {
+	hlDir := filepath.Join(dir, ".highlights")
+	entries, err := os.ReadDir(hlDir)
+	if err != nil {
+		return false
+	}
+	prefix := stem + "_"
+	for _, entry := range entries {
+		name := entry.Name()
+		if !entry.IsDir() && strings.HasPrefix(name, prefix) &&
+			strings.HasSuffix(name, ".json") {
+			return true
+		}
+	}
+	return false
+}
+
 // ScanLocalHighlightDirs 扫描目录归属。full=true 走全量模式（对每个单视频目录逐片
 // ffprobe 校验生成状态，最准确但最慢）；full=false（默认，增量）仅用数据库状态聚合
 // 计数：明细只列出待生成/失败的目录，已生成的影片不再逐片探测。
@@ -284,8 +305,15 @@ func (s *MediaAnalysisService) scanLocalHighlightDirsIncremental() (*LocalHighli
 		}
 		switch m.LocalHLStatus {
 		case model.LocalHLStatusGenerated:
-			// 时长缓存缺失（如迁移回填）时信任状态，不触发探测，避免升级后全库慢扫描。
-			if duration <= 0 || localHLGenerated(dir, mediaStem(m.FilePath), planLocalHighlightSegments(duration)) {
+			// 有时长缓存按完整分段计划校验；无时长缓存用轻量侧车检查兜底。
+			// 两者都不再盲目信任 generated 状态，避免片段被删的影片永远进不了候选。
+			var filesOK bool
+			if duration > 0 {
+				filesOK = localHLGenerated(dir, mediaStem(m.FilePath), planLocalHighlightSegments(duration))
+			} else {
+				filesOK = localHLHasSidecarFiles(dir, mediaStem(m.FilePath))
+			}
+			if filesOK {
 				report.AlreadyDirs++
 				continue
 			}
@@ -449,6 +477,28 @@ func (s *MediaAnalysisService) SnapshotLocalHighlightGeneration() LocalHighlight
 	return s.snapshotLocalHL()
 }
 
+// selfHealGeneratedStatus 在启动本地生成前做轻量自愈：状态为 generated 但磁盘上
+// 已无 .highlights 侧车的影片，复位为 pending，使其重新进入增量候选。
+// 修复历史遗留数据「DB 片段被清空 / 侧车被删，但状态卡在 generated 导致检查不到」。
+// 只读 DB + os.ReadDir（无 ffprobe），耗时可忽略；不持有 localHL 锁。
+func (s *MediaAnalysisService) selfHealGeneratedStatus() {
+	videos, err := s.mediaRepo.ListGeneratedLocalHLMedia()
+	if err != nil {
+		s.logger.Warnf("self-heal generated status: list media failed: %v", err)
+		return
+	}
+	for _, m := range videos {
+		if localHLHasSidecarFiles(filepath.Dir(m.FilePath), mediaStem(m.FilePath)) {
+			continue
+		}
+		if err := s.mediaRepo.MarkLocalHLPending(m.ID); err != nil {
+			s.logger.Warnf("self-heal generated status: reset %s failed: %v", m.ID, err)
+			continue
+		}
+		s.logger.Infof("self-heal generated status: reset %s (sidecar missing)", m.ID)
+	}
+}
+
 // StartLocalHighlightGeneration 启动本地精彩片段生成任务（增量模式，后台执行，可查询/停止）。
 // mediaIDs 为要处理的多媒体 ID 列表；空列表表示「只处理待生成/失败的影片」，绝不
 // 遍历已生成过缩略图的旧影片。与全库批量生成互斥，避免 ffmpeg 争抢。
@@ -461,6 +511,10 @@ func (s *MediaAnalysisService) StartLocalHighlightGeneration(mediaIDs []string) 
 	if batchRunning {
 		return s.snapshotLocalHL(), errors.New("精彩片段批量任务运行中，请先停止或等待完成")
 	}
+
+	// 启动前自愈：generated 但无侧车的影片复位为 pending，纳入本次候选。
+	// 放在 localHL 锁外执行（只读 DB + os.ReadDir），避免长时间持锁。
+	s.selfHealGeneratedStatus()
 
 	s.localHL.mu.Lock()
 	if s.localHL.running {
@@ -880,13 +934,14 @@ func (s *MediaAnalysisService) VerifyLocalHighlights() (*LocalHighlightVerifyRep
 		if !localHighlightMediaUsable(m) {
 			continue
 		}
-		if m.LocalHLDuration <= 0 {
-			// 无时长缓存（如迁移回填的 generated）：信任状态，避免升级后大规模探测，
-			// 由下一次增量生成探测后回填时长。
-			continue
-		}
 		dir := filepath.Dir(m.FilePath)
-		filesOK := localHLGenerated(dir, mediaStem(m.FilePath), planLocalHighlightSegments(m.LocalHLDuration))
+		var filesOK bool
+		if m.LocalHLDuration > 0 {
+			filesOK = localHLGenerated(dir, mediaStem(m.FilePath), planLocalHighlightSegments(m.LocalHLDuration))
+		} else {
+			// 无时长缓存：用轻量侧车检查兜底，不再盲目信任 generated 状态。
+			filesOK = localHLHasSidecarFiles(dir, mediaStem(m.FilePath))
+		}
 		switch {
 		case m.LocalHLStatus == model.LocalHLStatusGenerated && !filesOK:
 			if err := s.mediaRepo.MarkLocalHLPending(m.ID); err != nil {

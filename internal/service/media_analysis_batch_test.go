@@ -165,3 +165,83 @@ func TestBatchHighlightsAndClearAll(t *testing.T) {
 		t.Fatal("清空后媒体产物目录应被删除")
 	}
 }
+
+// TestSelfHealGeneratedStatus 覆盖「本地生成检查不到」场景：
+// 状态 generated、时长缓存缺失、磁盘无侧车的影片，应在启动本地生成前被复位为 pending。
+func TestSelfHealGeneratedStatus(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "孤儿目录")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	videoPath := filepath.Join(dir, "孤片.mp4")
+	if err := os.WriteFile(videoPath, []byte("dummy"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	db := openMemoryDB(t)
+	repos := repository.NewRepositories(db)
+	cfg := &config.Config{}
+	cfg.App.DataDir = filepath.Join(t.TempDir(), "data")
+	cfg.Cache.CacheDir = filepath.Join(t.TempDir(), "cache")
+	cfg.App.FFprobePath = filepath.Join(t.TempDir(), "no-such-ffprobe")
+
+	if err := db.Create(&model.Media{
+		ID: "mGenerated", Title: "孤儿", FilePath: videoPath,
+		LocalHLStatus: model.LocalHLStatusGenerated,
+	}).Error; err != nil {
+		t.Fatal(err)
+	}
+	svc := NewMediaAnalysisService(cfg, repos.Media, repos.VideoHighlight, repos.AIAnalysisTask, zap.NewNop().Sugar())
+	svc.selfHealGeneratedStatus()
+
+	var m model.Media
+	if err := db.First(&m, "id = ?", "mGenerated").Error; err != nil {
+		t.Fatal(err)
+	}
+	if m.LocalHLStatus != model.LocalHLStatusPending {
+		t.Fatalf("期望自愈为 pending，实际 %s", m.LocalHLStatus)
+	}
+}
+
+// TestClearAnalysisHighlightsKeepsManual 验证「删除全库分析产物」只删自动片段与缓存，
+// 保留本地生成的 manual 片段。
+func TestClearAnalysisHighlightsKeepsManual(t *testing.T) {
+	db := openMemoryDB(t)
+	repos := repository.NewRepositories(db)
+	cfg := &config.Config{}
+	cfg.App.DataDir = t.TempDir()
+	cfg.Cache.CacheDir = t.TempDir()
+
+	if err := db.Create(&model.Media{ID: "mA", Title: "A", FilePath: "/m/a.mp4"}).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Create(&model.VideoHighlight{MediaID: "mA", Title: "手动", Source: "manual"}).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Create(&model.VideoHighlight{MediaID: "mA", Title: "自动", Source: "ffmpeg"}).Error; err != nil {
+		t.Fatal(err)
+	}
+	cacheDir := filepath.Join(cfg.Cache.CacheDir, "media-analysis", "mA")
+	if err := os.MkdirAll(cacheDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	svc := NewMediaAnalysisService(cfg, repos.Media, repos.VideoHighlight, repos.AIAnalysisTask, zap.NewNop().Sugar())
+	report, err := svc.ClearAnalysisHighlights()
+	if err != nil {
+		t.Fatalf("删除分析产物失败: %v", err)
+	}
+	if report.HighlightsDeleted != 1 || report.MediaAffected != 1 {
+		t.Fatalf("期望删除 1 条自动片段，实际 %+v", report)
+	}
+	var manualCount, autoCount int64
+	db.Model(&model.VideoHighlight{}).Where("source = ?", "manual").Count(&manualCount)
+	db.Model(&model.VideoHighlight{}).Where("source <> ?", "manual").Count(&autoCount)
+	if manualCount != 1 || autoCount != 0 {
+		t.Fatalf("期望 manual=1 auto=0，实际 manual=%d auto=%d", manualCount, autoCount)
+	}
+	if _, err := os.Stat(cacheDir); !os.IsNotExist(err) {
+		t.Fatal("分析缓存目录应被删除")
+	}
+}

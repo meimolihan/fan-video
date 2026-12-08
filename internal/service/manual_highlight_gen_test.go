@@ -424,6 +424,50 @@ func TestVerifyLocalHighlights(t *testing.T) {
 	}
 }
 
+// TestVerifyLocalHighlightsNoDurationNoSidecar 覆盖 A1：无时长缓存 + 无侧车 + generated
+// 的历史孤儿数据，校验不能跳过，应重置为 pending（这正是线上 46/53 部的根因）。
+func TestVerifyLocalHighlightsNoDurationNoSidecar(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "孤儿目录")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	videoPath := filepath.Join(dir, "孤片.mp4")
+	if err := os.WriteFile(videoPath, []byte("dummy"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	db := openMemoryDB(t)
+	repos := repository.NewRepositories(db)
+	cfg := &config.Config{}
+	cfg.App.DataDir = filepath.Join(t.TempDir(), "data")
+	cfg.Cache.CacheDir = filepath.Join(t.TempDir(), "cache")
+	cfg.App.FFprobePath = filepath.Join(t.TempDir(), "no-such-ffprobe")
+
+	if err := db.Create(&model.Media{
+		ID: "mOrphan", Title: "孤儿", FilePath: videoPath,
+		LocalHLStatus: model.LocalHLStatusGenerated, // 无 LocalHLDuration（=0）
+	}).Error; err != nil {
+		t.Fatal(err)
+	}
+
+	svc := NewMediaAnalysisService(cfg, repos.Media, repos.VideoHighlight, repos.AIAnalysisTask, zap.NewNop().Sugar())
+	report, err := svc.VerifyLocalHighlights()
+	if err != nil {
+		t.Fatalf("校验不应失败: %v", err)
+	}
+	if report.TotalChecked != 1 || report.Repaired != 1 {
+		t.Fatalf("期望无时长的孤儿被校验并重置，实际 %+v", report)
+	}
+	var m model.Media
+	if err := db.First(&m, "id = ?", "mOrphan").Error; err != nil {
+		t.Fatal(err)
+	}
+	if m.LocalHLStatus != model.LocalHLStatusPending {
+		t.Fatalf("期望重置为 pending，实际 %s", m.LocalHLStatus)
+	}
+}
+
 func TestBackfillLocalHLStatusUpgradesPending(t *testing.T) {
 	db := openMemoryDB(t)
 	repos := repository.NewRepositories(db)

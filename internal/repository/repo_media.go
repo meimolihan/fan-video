@@ -453,6 +453,35 @@ func (r *MediaRepo) MarkLocalHLPending(mediaID string) error {
 	}).Error
 }
 
+// ResetLocalHLStatusByMediaIDs 批量把指定媒体的本地片段状态复位为 pending。
+// 用于清空全库片段后同步复位状态：否则 DB 片段被删但状态仍是 generated，
+// 影片既不算已生成、也进不了本地生成候选，形成谁都救不了的孤儿数据。
+func (r *MediaRepo) ResetLocalHLStatusByMediaIDs(ids []string) (int64, error) {
+	if len(ids) == 0 {
+		return 0, nil
+	}
+	result := r.db.Model(&model.Media{}).
+		Where("id IN ?", ids).
+		Updates(map[string]interface{}{
+			"local_hl_status":       model.LocalHLStatusPending,
+			"local_hl_generated_at": nil,
+			"local_hl_failed_at":    nil,
+			"local_hl_last_error":   "",
+		})
+	return result.RowsAffected, result.Error
+}
+
+// ListGeneratedLocalHLMedia 返回状态为 generated 的本地视频（用于启动生成前的自愈检查）。
+// 只读取必要字段，不触发任何探测；由 service 侧做轻量侧车检查后再决定是否复位。
+func (r *MediaRepo) ListGeneratedLocalHLMedia() ([]model.Media, error) {
+	var media []model.Media
+	err := r.db.Select("id", "title", "file_path", "stream_url", "local_hl_status", "local_hl_duration").
+		Where("(stream_url IS NULL OR stream_url = '')").
+		Where("local_hl_status = ?", model.LocalHLStatusGenerated).
+		Find(&media).Error
+	return media, err
+}
+
 // CacheLocalHLDuration 仅缓存探测时长（不改变生成状态）。用于未生成的影片预先缓存时长，
 // 使后续增量扫描/列表无需重复 ffprobe。
 func (r *MediaRepo) CacheLocalHLDuration(mediaID string, duration float64) error {

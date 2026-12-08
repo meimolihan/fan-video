@@ -621,6 +621,75 @@ func (s *MediaAnalysisService) CleanBrokenHighlights(includeAssetIssues bool) (i
 	return cleaned, nil
 }
 
+// ClearAnalysisReport 删除「全库批量分析生成」产物的结果报告。
+type ClearAnalysisReport struct {
+	MediaAffected     int   `json:"media_affected"`
+	HighlightsDeleted int64 `json:"highlights_deleted"`
+	CacheDirsDeleted  int   `json:"cache_dirs_deleted"`
+	Errors            int   `json:"errors"`
+}
+
+// ClearAnalysisHighlights 删除全库批量分析生成的全部产物：
+// 非 manual 片段记录（ffmpeg/ai/analysis）、对应缩略图/预览资产、持久化缓存目录
+// cache/media-analysis/<mediaID>，以及导出的片段 mp4。
+// 本地生成（Source=manual）的片段与视频目录侧车完全不受影响。
+func (s *MediaAnalysisService) ClearAnalysisHighlights() (*ClearAnalysisReport, error) {
+	report := &ClearAnalysisReport{}
+	total, err := s.highlightRepo.CountAllNonManual()
+	if err != nil {
+		return nil, err
+	}
+	report.HighlightsDeleted = total
+
+	mediaIDs, err := s.highlightRepo.ListAutoMediaIDs()
+	if err != nil {
+		return nil, err
+	}
+	report.MediaAffected = len(mediaIDs)
+
+	// 逐个媒体：删资产 → 删自动片段记录 → 删分析缓存目录
+	for _, mediaID := range mediaIDs {
+		highlights, hErr := s.highlightRepo.ListByMediaID(mediaID)
+		if hErr != nil {
+			report.Errors++
+			s.logger.Warnf("clear analysis: list highlights %s: %v", mediaID, hErr)
+			continue
+		}
+		for _, h := range highlights {
+			if h.Source != "manual" {
+				s.removeHighlightAssets(h)
+			}
+		}
+		if delErr := s.highlightRepo.DeleteAutoByMediaID(mediaID); delErr != nil {
+			report.Errors++
+			s.logger.Warnf("clear analysis: delete highlights %s: %v", mediaID, delErr)
+		}
+		cacheDir := filepath.Join(s.cfg.Cache.CacheDir, "media-analysis", mediaID)
+		if rmErr := os.RemoveAll(cacheDir); rmErr != nil {
+			report.Errors++
+			s.logger.Warnf("clear analysis: remove cache %s: %v", cacheDir, rmErr)
+		} else {
+			report.CacheDirsDeleted++
+		}
+	}
+	// 兜底：清掉无对应 mediaID 的孤儿自动记录
+	if _, delErr := s.highlightRepo.DeleteAllAuto(); delErr != nil {
+		report.Errors++
+		s.logger.Warnf("clear analysis: delete orphan auto highlights: %v", delErr)
+	}
+
+	// 同步清掉导出的片段 mp4（分析产物同样会导出到此处）
+	if exportRoot := filepath.Join(s.cfg.App.DataDir, "exports", "highlights"); exportRoot != "" {
+		if rmErr := os.RemoveAll(exportRoot); rmErr != nil {
+			report.Errors++
+			s.logger.Warnf("clear analysis: remove exported clips: %v", rmErr)
+		}
+	}
+	s.logger.Infof("clear analysis highlights: media=%d highlights=%d cache_dirs=%d errors=%d",
+		report.MediaAffected, report.HighlightsDeleted, report.CacheDirsDeleted, report.Errors)
+	return report, nil
+}
+
 // ClearAllHighlights 清空全库所有精彩片段记录与产物文件。返回受影响的媒体数与删除的片段数。
 func (s *MediaAnalysisService) ClearAllHighlights() (mediaCount int, highlightCount int64, err error) {
 	count, err := s.highlightRepo.CountAll()
@@ -636,6 +705,13 @@ func (s *MediaAnalysisService) ClearAllHighlights() (mediaCount int, highlightCo
 		if delErr := s.DeleteHighlights(mediaID); delErr != nil {
 			failed++
 			s.logger.Warnf("clear highlights for media %s: %v", mediaID, delErr)
+		}
+	}
+	// 清空片段后同步复位本地生成状态，否则状态卡在 generated 的影片
+	// 既不算已生成、也不进本地候选（P0-1 历史孤儿数据的根因）。
+	if len(mediaIDs) > 0 {
+		if _, resetErr := s.mediaRepo.ResetLocalHLStatusByMediaIDs(mediaIDs); resetErr != nil {
+			s.logger.Warnf("reset local hl status after clear: %v", resetErr)
 		}
 	}
 	s.logger.Infof("clear all highlights: media=%d highlights=%d failed=%d", len(mediaIDs), count, failed)

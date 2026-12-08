@@ -133,6 +133,34 @@ func (r *VideoHighlightRepo) DeleteManualByMediaID(mediaID string) error {
 	return r.db.Where("media_id = ? AND source = ?", mediaID, "manual").Delete(&model.VideoHighlight{}).Error
 }
 
+// DeleteAutoByMediaID 删除一个媒体的全部自动分析片段（Source != manual），
+// 手动片段不受影响。用于「删除全库分析产物」。
+func (r *VideoHighlightRepo) DeleteAutoByMediaID(mediaID string) error {
+	return r.db.Where("media_id = ? AND source <> ?", mediaID, "manual").Delete(&model.VideoHighlight{}).Error
+}
+
+// DeleteAllAuto 删除全库所有自动分析片段（Source != manual），保留手动片段。
+func (r *VideoHighlightRepo) DeleteAllAuto() (int64, error) {
+	result := r.db.Where("source <> ? OR source IS NULL", "manual").Delete(&model.VideoHighlight{})
+	return result.RowsAffected, result.Error
+}
+
+// CountAllNonManual 统计非手动片段数（删除分析产物的报告用）。
+func (r *VideoHighlightRepo) CountAllNonManual() (int64, error) {
+	var n int64
+	err := r.db.Model(&model.VideoHighlight{}).Where("source <> ? OR source IS NULL", "manual").Count(&n).Error
+	return n, err
+}
+
+// ListAutoMediaIDs 返回所有含自动分析片段的 mediaID（去重），用于删除分析产物时定位缓存目录。
+func (r *VideoHighlightRepo) ListAutoMediaIDs() ([]string, error) {
+	var ids []string
+	err := r.db.Model(&model.VideoHighlight{}).
+		Where("source <> ? OR source IS NULL", "manual").
+		Distinct().Pluck("media_id", &ids).Error
+	return ids, err
+}
+
 // CountByType 统计指定类型的分析任务数。
 func (r *AIAnalysisTaskRepo) CountByType(taskType string) (int64, error) {
 	var n int64

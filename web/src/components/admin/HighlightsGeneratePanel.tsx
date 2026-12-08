@@ -177,11 +177,11 @@ export default function HighlightsGeneratePanel() {
   const [showGenerate, setShowGenerate] = useState(false)
   const [starting, setStarting] = useState(false)
   const [stopping, setStopping] = useState(false)
-  const [clearing, setClearing] = useState(false)
+  const [clearingAnalysis, setClearingAnalysis] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [checkupLoading, setCheckupLoading] = useState(false)
   const [showStopConfirm, setShowStopConfirm] = useState(false)
-  const [showClearConfirm, setShowClearConfirm] = useState(false)
+  const [showClearAnalysisConfirm, setShowClearAnalysisConfirm] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
   const [showPending, setShowPending] = useState(false)
@@ -278,10 +278,9 @@ export default function HighlightsGeneratePanel() {
     setStarting(true)
     try {
       if (generateMethod === 'local') {
-        const notGenerated = (scan?.eligible || []).filter((item) => !item.generated).map((item) => item.media_id)
-        const response = await mediaAnalysisApi.generateLocalHighlights({
-          media_ids: notGenerated.length ? notGenerated : undefined,
-        })
+        // 不依赖 scan.eligible（会漏掉状态卡住的视频）；统一交给服务端在启动前
+        // 自愈候选池（generated 但无侧车 → pending），确保这 46/53 部能被检查到。
+        const response = await mediaAnalysisApi.generateLocalHighlights({})
         setLocalStatus(response.data.data || null)
         toast.success(response.data.message || '本地精彩片段生成任务已启动')
       } else {
@@ -320,20 +319,21 @@ export default function HighlightsGeneratePanel() {
     }
   }
 
-  const handleClear = async () => {
-    setClearing(true)
+  const handleClearAnalysis = async () => {
+    setClearingAnalysis(true)
     try {
-      const response = await mediaAnalysisApi.clearAllHighlights()
-      toast.success(`已清空 ${response.data.highlight_count} 个精彩片段（涉及 ${response.data.media_count} 个视频）`)
+      const response = await mediaAnalysisApi.clearAnalysisHighlights()
+      const report = response.data.data
+      toast.success(response.data.message || `已删除分析产物：${report?.highlights_deleted ?? 0} 条片段，涉及 ${report?.media_affected ?? 0} 个视频`)
       invalidateMediaListCaches()
-      setShowClearConfirm(false)
+      setShowClearAnalysisConfirm(false)
       await refreshBatchStatus()
       await refreshStats()
       await refreshScan()
     } catch (error) {
-      toast.error(formatErrMsg(error, '清空精彩片段失败'))
+      toast.error(formatErrMsg(error, '删除全库分析产物失败'))
     } finally {
-      setClearing(false)
+      setClearingAnalysis(false)
     }
   }
 
@@ -477,14 +477,11 @@ export default function HighlightsGeneratePanel() {
   const eligible = scan?.eligible || []
   const skippedList = scan?.skipped || []
 
-  const showLocalActions = !running && viewMethod === 'local'
-  const showBatchActions = !running && viewMethod === 'batch'
-
   return (
     <>
       <AdminPanel
         title="精彩片段批量生成"
-        description="为媒体库视频批量生成精彩片段。可选择「本地精彩片段生成」（默认，增量写入视频目录）或「全库批量分析生成」；两种任务互斥，已有片段的视频会自动跳过。"
+        description="为媒体库视频批量生成精彩片段。「本地生成」产物写入视频目录的 .highlights/（数据库记为手动片段）；「全库分析」产物写入软件持久化缓存目录（记为自动片段）。两种任务互斥，已有片段的视频会自动跳过。下方两个删除按钮分别对应这两种产物，互不影响。"
         icon={<Sparkles size={18} />}
         actions={(
           <>
@@ -494,38 +491,45 @@ export default function HighlightsGeneratePanel() {
                 停止
               </Button>
             )}
-            {showLocalActions && (
-              <Button
-                variant="danger"
-                size="sm"
-                onClick={() => setShowDeleteConfirm(true)}
-                disabled={starting}
-                title="删除本地生成的 .highlights 文件并清除对应手动精彩片段记录"
-                aria-label="删除本地生成的精彩片段"
-              >
-                <Trash2 size={14} />
-                <span className="hidden md:inline">删除本地</span>
-              </Button>
-            )}
             {!running && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => void handleCheckup()}
-                loading={checkupLoading}
-                aria-label="一键体检：校验本地状态、导入手动片段并检查完整性"
-                title="依次校验本地状态、导入手动片段、检查全库完整性，并在报告中汇总结果"
-              >
-                <ShieldCheck size={14} />
-                <span className="hidden md:inline">一键体检</span>
-                <span className="md:hidden">体检</span>
-              </Button>
-            )}
-            {showBatchActions && (
-              <Button variant="danger" size="sm" onClick={() => setShowClearConfirm(true)} title="清空所有精彩片段" aria-label="清空所有精彩片段">
-                <Trash2 size={14} />
-                <span className="hidden md:inline">清空所有精彩片段</span>
-              </Button>
+              <>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={() => setShowDeleteConfirm(true)}
+                  disabled={starting || deleting || clearingAnalysis}
+                  title="删除本地生成产物：各视频目录 .highlights/ 侧车 + 手动片段记录，不影响全库分析产物"
+                  aria-label="删除本地生成产物"
+                >
+                  <Trash2 size={14} />
+                  <span className="hidden md:inline">删除本地产物</span>
+                  <span className="md:hidden">删本地</span>
+                </Button>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={() => setShowClearAnalysisConfirm(true)}
+                  disabled={starting || deleting || clearingAnalysis}
+                  title="删除全库分析产物：持久化缓存目录 + 自动片段记录，不影响本地生成产物"
+                  aria-label="删除全库分析产物"
+                >
+                  <Trash2 size={14} />
+                  <span className="hidden md:inline">删除分析产物</span>
+                  <span className="md:hidden">删分析</span>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => void handleCheckup()}
+                  loading={checkupLoading}
+                  aria-label="一键体检：校验本地状态、导入手动片段并检查完整性"
+                  title="依次校验本地状态、导入手动片段、检查全库完整性，并在报告中汇总结果"
+                >
+                  <ShieldCheck size={14} />
+                  <span className="hidden md:inline">一键体检</span>
+                  <span className="md:hidden">体检</span>
+                </Button>
+              </>
             )}
             <Button variant="primary" size="sm" onClick={openGenerate} disabled={running} loading={starting}>
               <FilePlus2 size={15} />
@@ -798,7 +802,11 @@ export default function HighlightsGeneratePanel() {
                     <LocalSkipSection items={skippedList} />
 
                     {(eligible.length === 0 && skippedList.length === 0) ? (
-                      <p className="text-sm text-[var(--nv-text-tertiary)]">媒体库中尚未发现视频目录。</p>
+                      <p className="text-sm text-[var(--nv-text-tertiary)]">
+                        {(scan?.eligible_dirs ?? 0) + (scan?.already_dirs ?? 0) + (scan?.skipped_dirs ?? 0) === 0
+                          ? '媒体库中尚未发现视频目录。'
+                          : '当前没有待生成的视频：所有视频目录均已生成精彩片段。'}
+                      </p>
                     ) : (
                       <p className="rounded-[var(--nv-radius-control)] border border-[var(--nv-border)] px-3 py-2 text-xs leading-5 text-[var(--nv-text-tertiary)]">
                         增量模式：只处理待生成/失败的影片，已生成的旧影片不会再被探测。同目录多个视频会跳过（将视频移入独立目录即可）；「一键体检」可修复产物被删后的状态不一致。
@@ -939,25 +947,25 @@ export default function HighlightsGeneratePanel() {
         />
       )}
 
-      {showClearConfirm && (
+      {showClearAnalysisConfirm && (
         <ConfirmDialog
-          title="清空所有精彩片段"
+          title="删除全库分析生成产物"
           tone="danger"
-          description="将删除全库所有视频的精彩片段记录、缩略图与预览文件。源视频不受影响。"
-          hint="如需重新生成，可在清空后再次执行「生成精彩片段」。此操作不可恢复。"
-          confirmLabel="全部清空"
-          onConfirm={handleClear}
-          onClose={() => setShowClearConfirm(false)}
-          loading={clearing}
+          description="将删除「全库批量分析生成」写入软件持久化缓存目录（cache/media-analysis）的全部片段、缩略图、预览与缓存，并清除对应的「自动」精彩片段记录。源视频不受影响。"
+          hint="本地生成方式写入视频目录 .highlights/ 的片段不会被删除。此操作不可恢复。"
+          confirmLabel="删除分析产物"
+          onConfirm={handleClearAnalysis}
+          onClose={() => setShowClearAnalysisConfirm(false)}
+          loading={clearingAnalysis}
         />
       )}
 
       {showDeleteConfirm && (
         <ConfirmDialog
-          title="删除本地生成的精彩片段"
+          title="删除本地生成产物"
           tone="danger"
-          description="将删除各单视频目录下由本地生成方式写入的 .highlights 侧车文件（json / 缩略图 / 旧的切割片段），并清除对应的「手动」精彩片段记录。源视频不受影响。"
-          hint="仅处理单视频目录下的生成物；手工导入的其它片段不受影响。此操作不可恢复。"
+          description="将删除各视频目录下由「本地生成」写入的 .highlights 侧车文件（json / 缩略图 / 旧的切割片段），并清除对应的「手动」精彩片段记录。源视频不受影响。"
+          hint="全库分析方式写入软件持久化缓存目录的片段不会被删除。此操作不可恢复。"
           confirmLabel="删除"
           onConfirm={handleDeleteLocal}
           onClose={() => setShowDeleteConfirm(false)}
