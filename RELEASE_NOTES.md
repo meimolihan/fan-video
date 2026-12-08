@@ -1,17 +1,17 @@
-优化精彩片段批量生成
+日常更新
 
 ```bash
 docker pull mobufan/fan-video:latest
 ```
 ```bash
-docker pull mobufan/fan-video:v1.4.7
+docker pull mobufan/fan-video:v1.4.8
 ```
 
 ```bash
 docker pull ghcr.io/meimolihan/fan-video:latest
 ```
 ```bash
-docker pull ghcr.io/meimolihan/fan-video:v1.4.7
+docker pull ghcr.io/meimolihan/fan-video:v1.4.8
 ```
 
 ## 二进制安装
