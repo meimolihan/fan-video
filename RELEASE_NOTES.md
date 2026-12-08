@@ -4,14 +4,14 @@
 docker pull mobufan/fan-video:latest
 ```
 ```bash
-docker pull mobufan/fan-video:v1.4.8
+docker pull mobufan/fan-video:v1.4.9
 ```
 
 ```bash
 docker pull ghcr.io/meimolihan/fan-video:latest
 ```
 ```bash
-docker pull ghcr.io/meimolihan/fan-video:v1.4.8
+docker pull ghcr.io/meimolihan/fan-video:v1.4.9
 ```
 
 ## 二进制安装
