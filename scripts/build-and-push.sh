@@ -45,10 +45,15 @@ get_gh_run_info() {
     local run_json=""
     local sha=""
     while (( tries < max_tries )); do
+        # 用 gh 内建 jq 引擎（gh 自带）提取字段，不依赖系统 jq 二进制。
+        # 原因：部分环境的 PATH 里 jq 指向不兼容的可执行文件（如 Linux ELF 混入
+        # Windows PATH），执行会报 "Exec format error" 并让脚本以非 0 退出，
+        # 实际发布流程却已成功。字段用 ASCII 分隔符 \x1f 拼接，一次调用取全。
         run_json=$(gh run list --workflow=release.yml --limit 1 --branch "${tag}" \
-            --json status,displayTitle,headBranch,event,databaseId,startedAt,headSha 2>/dev/null) || run_json=""
-        if [[ -n "$run_json" && "$run_json" != "[]" ]]; then
-            sha=$(echo "$run_json" | jq -r '.[0].headSha')
+            --json status,displayTitle,headBranch,event,databaseId,startedAt,headSha \
+            --jq '.[0] | [.status,.displayTitle,.headBranch,.event,(.databaseId|tostring),.startedAt,.headSha] | join("\u001f")' 2>/dev/null) || run_json=""
+        if [[ -n "$run_json" && "$run_json" != "null" ]]; then
+            sha="${run_json##*$'\x1f'}"
             if [[ -z "$expect_sha" || "$sha" == "$expect_sha" ]]; then
                 echo "$run_json"
                 return 0
@@ -89,7 +94,7 @@ beautify_gh_run() {
     echo -e "${gl_bufan}————————————————————————————————————————————————${gl_bai}"
 
     json_data=$(get_gh_run_info "${tag}")
-    if [[ -z "$json_data" || "$json_data" == "[]" ]]; then
+    if [[ -z "$json_data" || "$json_data" == "null" ]]; then
         echo -e "${gl_hong}[错误] 未获取到本次(${tag})流水线运行记录${reset}"
         echo -e "${gl_bai}可能原因：GitHub Actions 尚未注册该 run，可稍后用以下命令手动查看：${reset}"
         echo -e "${gl_lv}gh run list --workflow=release.yml --branch ${tag}${reset}"
@@ -97,12 +102,7 @@ beautify_gh_run() {
         exit 1
     fi
 
-    status=$(echo "$json_data" | jq -r '.[0].status')
-    title=$(echo "$json_data" | jq -r '.[0].displayTitle')
-    branch=$(echo "$json_data" | jq -r '.[0].headBranch')
-    event=$(echo "$json_data" | jq -r '.[0].event')
-    run_id=$(echo "$json_data" | jq -r '.[0].databaseId')
-    started_at=$(echo "$json_data" | jq -r '.[0].startedAt')
+    IFS=$'\x1f' read -r status title branch event run_id started_at sha <<< "${json_data}"
 
     elapsed=$(calc_elapsed "$started_at")
 
@@ -111,7 +111,7 @@ beautify_gh_run() {
             status_text="${gl_huang}运行中${reset}"
             ;;
         completed)
-            conclusion=$(gh run view "$run_id" --json conclusion | jq -r '.conclusion')
+            conclusion=$(gh run view "$run_id" --json conclusion --jq '.conclusion')
             case "$conclusion" in
                 success) status_text="${gl_lv}成功${reset}";;
                 failure) status_text="${gl_hong}失败${reset}";;
