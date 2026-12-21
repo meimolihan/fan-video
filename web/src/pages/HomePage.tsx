@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { mediaApi, homeApi, recommendApi, streamApi } from '@/api'
 import { useWebSocket, WS_EVENTS } from '@/hooks/useWebSocket'
 import { useToast } from '@/components/Toast'
-import { useTranslation } from '@/i18n'
+import {useTranslation, t } from '@/i18n'
 import { usePageCache } from '@/hooks/usePageCache'
 import { usePosterVersion, bumpPosterVersion } from '@/stores/mediaRefresh'
 import { formatProgress } from '@/utils/format'
@@ -310,7 +310,7 @@ function HomePosterShelf({ shelf }: { shelf: HomeShelf }) {
       title={shelf.title}
       ariaLabel={shelf.title}
       itemCount={shelf.items.length}
-      action={<RailAction to={shelf.to} label="更多" />}
+      action={<RailAction to={shelf.to} label={t('common.more')} />}
       className="nv-home-compact-shelf"
     >
       {shelf.items.slice(0, 16).map((item) => {

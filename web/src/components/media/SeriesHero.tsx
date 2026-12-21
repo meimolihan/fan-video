@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { t } from '@/i18n'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Heart, Image, MoreHorizontal, Play, Share2, Star, Trash2 } from 'lucide-react'
@@ -145,12 +146,12 @@ export default function SeriesHero({
         </Link>
       )}
 
-      <Button type="button" variant="secondary" size="lg" iconOnly onClick={onFavorite} disabled={!playEpisode} title={isFavorited ? '取消收藏' : '收藏'} aria-label={isFavorited ? '取消收藏' : '收藏'} aria-pressed={isFavorited}>
+      <Button type="button" variant="secondary" size="lg" iconOnly onClick={onFavorite} disabled={!playEpisode} title={isFavorited ? t('media.removeFavorite') : t('media.favorite')} aria-label={isFavorited ? t('media.removeFavorite') : t('media.favorite')} aria-pressed={isFavorited}>
         <Heart size={18} fill={isFavorited ? 'currentColor' : 'none'} aria-hidden="true" />
       </Button>
 
       <div className="relative" ref={menuContainerRef}>
-        <Button type="button" variant="secondary" size="lg" iconOnly onClick={() => setMenuOpen((open) => !open)} aria-label="更多操作" aria-expanded={menuOpen}>
+        <Button type="button" variant="secondary" size="lg" iconOnly onClick={() => setMenuOpen((open) => !open)} aria-label={t('hero.moreActions')} aria-expanded={menuOpen}>
           <MoreHorizontal size={19} aria-hidden="true" />
         </Button>
 
@@ -164,7 +165,7 @@ export default function SeriesHero({
                 <div className="my-1 h-px bg-[var(--nv-border-subtle)]" />
               </>
             )}
-            <MenuItem icon={<Share2 size={14} />} label="分享链接" onClick={() => closeAndRun(onShare)} />
+            <MenuItem icon={<Share2 size={14} />} label={t('admin.tabShares')} onClick={() => closeAndRun(onShare)} />
           </div>
         )}
       </div>
@@ -251,7 +252,7 @@ export default function SeriesHero({
           className="nv-series-hero-content"
           badges={(
             <>
-              <Tag>剧集</Tag>
+              <Tag>{t('media.episode')}</Tag>
               {series.rating > 0 && <Tag tone="rating"><Star size={10} fill="currentColor" aria-hidden="true" /> {series.rating.toFixed(1)}</Tag>}
               {series.year > 0 && <Tag>{series.year}</Tag>}
             </>

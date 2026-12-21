@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { t } from '@/i18n'
 import { AlertTriangle, Home, RefreshCw } from 'lucide-react'
 
 interface ErrorBoundaryProps {
@@ -34,7 +35,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
           <AlertTriangle size={24} className="text-[var(--nv-status-warning)]" aria-hidden="true" />
         </div>
         <div>
-          <h2 className="text-base font-semibold text-[var(--nv-text-primary)]">页面出错了</h2>
+          <h2 className="text-base font-semibold text-[var(--nv-text-primary)]">{t('common.pageError')}</h2>
           <p className="mt-1 text-sm text-[var(--nv-text-tertiary)]">渲染过程中发生异常，请重试或返回首页。</p>
         </div>
         <div className="flex items-center gap-3">
@@ -44,7 +45,8 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
             className="inline-flex items-center gap-2 rounded-[var(--nv-radius-control)] bg-[var(--nv-action-primary)] px-4 py-2 text-sm font-medium text-[var(--nv-color-on-primary)] transition-colors hover:opacity-90"
           >
             <Home size={16} aria-hidden="true" />
-            返回首页
+            
+            {t('common.backHome')}
           </button>
           <button
             type="button"
@@ -52,7 +54,8 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
             className="inline-flex items-center gap-2 rounded-[var(--nv-radius-control)] border border-[var(--nv-border-default)] px-4 py-2 text-sm font-medium text-[var(--nv-text-primary)] transition-colors hover:bg-[var(--nv-bg-interactive)]"
           >
             <RefreshCw size={16} aria-hidden="true" />
-            刷新页面
+            
+            {t('common.refreshPage')}
           </button>
         </div>
       </div>

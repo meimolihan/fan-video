@@ -1,4 +1,5 @@
 import { ChevronRight, Home } from 'lucide-react'
+import { t } from '@/i18n'
 
 interface BreadcrumbProps {
   folderPath: string
@@ -34,7 +35,7 @@ export default function Breadcrumb({ folderPath, onNavigate, onGoHome }: Breadcr
             className="flex h-7 items-center gap-1 rounded-[var(--nv-radius-control)] px-1.5 text-[var(--nv-text-tertiary)] outline-none transition-[background-color,color] duration-150 hover:bg-[var(--nv-fill-hover)] hover:text-[var(--nv-text-secondary)] focus-visible:shadow-[var(--nv-shadow-focus)]"
           >
             <Home size={13} aria-hidden="true" />
-            <span>全部</span>
+            <span>{t('common.all')}</span>
           </button>
         </li>
 

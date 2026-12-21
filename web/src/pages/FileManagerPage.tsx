@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { t } from '@/i18n'
 import { useSearchParams } from 'react-router-dom'
 import type { Media, Library, FileManagerStats, FolderNode } from '@/types'
 import { fileManagerApi, libraryApi } from '@/api'
@@ -257,7 +258,7 @@ export default function FileManagerPage() {
     const ok = await dialog.confirm({
       title: '删除文件记录',
       message: '确定要删除此文件记录吗？（原始文件不会被删除）',
-      confirmText: '删除',
+      confirmText: t('common.delete'),
       variant: 'danger',
     })
     if (!ok) return
@@ -267,7 +268,7 @@ export default function FileManagerPage() {
       setSelectedIds(prev => { const n = new Set(prev); n.delete(id); return n })
       fetchFiles(); fetchStats()
     } catch (err) {
-      toast.error(formatErrMsg(err, '删除失败'))
+      toast.error(formatErrMsg(err, t('common.deleteFailed')))
     }
   }
 
@@ -277,7 +278,7 @@ export default function FileManagerPage() {
     const ok = await dialog.confirm({
       title: '批量删除文件记录',
       message: `确定要删除选中的 ${ids.length} 个文件记录吗？（原始文件不会被删除）`,
-      confirmText: '删除',
+      confirmText: t('common.delete'),
       variant: 'danger',
     })
     if (!ok) return
@@ -426,7 +427,7 @@ export default function FileManagerPage() {
       fetchFiles()
       fetchStats()
     } catch (err) {
-      toast.error(formatErrMsg(err, '删除失败'))
+      toast.error(formatErrMsg(err, t('common.deleteFailed')))
     }
   }, [folderDialogTarget, currentFolderPath, toast, handleClearFolder, fetchFolderTree, fetchFiles, fetchStats])
 

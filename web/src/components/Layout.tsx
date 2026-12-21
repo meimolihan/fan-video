@@ -1,4 +1,5 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
+import { t, useI18nStore } from '@/i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Clock3, Heart, Moon, Sun, Bookmark } from 'lucide-react'
 import Sidebar from './Sidebar'
@@ -12,24 +13,25 @@ const SCROLL_KEY_PREFIX = 'nowen_scroll_'
 const SIDEBAR_COLLAPSED_KEY = 'nowen_sidebar_collapsed'
 const WIDE_PAGE_PREFIXES = ['/files', '/preprocess', '/admin', '/collections', '/media/', '/series/', '/person/']
 
+// 值为 i18n key，在 resolveTitle 中通过 t() 解析，保证语言切换响应式。
 const TITLE_BY_PREFIX: Array<[string, string]> = [
-  ['/browse', '影视库'],
-  ['/search', '搜索'],
-  ['/favorites', '收藏'],
-  ['/watch-later', '稍后再看'],
-  ['/history', '观看历史'],
-  ['/playlists', '播放列表'],
-  ['/collections', '合集'],
-  ['/files', '文件管理'],
-  ['/preprocess', '任务中心'],
-  ['/admin', '管理中心'],
-  ['/stats', '统计'],
-  ['/profile', '个人资料'],
-  ['/my', '我的'],
-  ['/library/', '媒体库'],
-  ['/series/', '剧集详情'],
-  ['/media/', '媒体详情'],
-  ['/person/', '演员详情'],
+  ['/browse', 'nav.mediaLibrary'],
+  ['/search', 'common.search'],
+  ['/favorites', 'media.favorite'],
+  ['/watch-later', 'watchLater.title'],
+  ['/history', 'nav.history'],
+  ['/playlists', 'nav.playlists'],
+  ['/collections', 'media.collection'],
+  ['/files', 'nav.files'],
+  ['/preprocess', 'nav.taskCenter'],
+  ['/admin', 'nav.managementCenter'],
+  ['/stats', 'nav.statsShort'],
+  ['/profile', 'user.profile'],
+  ['/my', 'nav.mine'],
+  ['/library/', 'nav.libraries'],
+  ['/series/', 'nav.seriesDetail'],
+  ['/media/', 'nav.mediaDetail'],
+  ['/person/', 'nav.personDetail'],
 ]
 
 const SAFE_INLINE_STYLE = {
@@ -38,8 +40,9 @@ const SAFE_INLINE_STYLE = {
 } as const
 
 function resolveTitle(pathname: string) {
-  if (pathname === '/') return '首页'
-  return TITLE_BY_PREFIX.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? 'Fan-Video'
+  if (pathname === '/') return t('nav.home')
+  const key = TITLE_BY_PREFIX.find(([prefix]) => pathname.startsWith(prefix))?.[1]
+  return key ? t(key) : 'Fan-Video'
 }
 
 function readInitialSidebarCollapsed() {
@@ -54,7 +57,7 @@ function readInitialSidebarCollapsed() {
 function ThemeToggleButton() {
   const { theme, toggleTheme } = useThemeStore()
   const isDark = theme === 'dark'
-  const label = isDark ? '切换浅色模式' : '切换深色模式'
+  const label = isDark ? t('nav.switchLight') : t('nav.switchDark')
   return (
     <button
       type="button"
@@ -72,21 +75,22 @@ function ThemeToggleButton() {
 function ApplicationTopBar() {
   const location = useLocation()
   const isHomeRoute = location.pathname === '/'
-  const title = useMemo(() => resolveTitle(location.pathname), [location.pathname])
+  const locale = useI18nStore((s) => s.locale)
+  const title = useMemo(() => resolveTitle(location.pathname), [location.pathname, locale])
 
   const actions = (
     <>
-      <Link to="/history" className="nv-page-header-action nv-page-header-action--label" aria-label="观看历史" title="观看历史">
+      <Link to="/history" className="nv-page-header-action nv-page-header-action--label" aria-label={t('nav.history')} title={t('nav.history')}>
         <Clock3 size={15} aria-hidden="true" />
-        <span>观看历史</span>
+        <span>{t('nav.history')}</span>
       </Link>
-      <Link to="/favorites" className="nv-page-header-action nv-page-header-action--label" aria-label="我的收藏" title="我的收藏">
+      <Link to="/favorites" className="nv-page-header-action nv-page-header-action--label" aria-label={t('nav.favorites')} title={t('nav.favorites')}>
         <Heart size={15} aria-hidden="true" />
-        <span>我的收藏</span>
+        <span>{t('nav.favorites')}</span>
       </Link>
-      <Link to="/watch-later" className="nv-page-header-action nv-page-header-action--label" aria-label="稍后再看" title="稍后再看">
+      <Link to="/watch-later" className="nv-page-header-action nv-page-header-action--label" aria-label={t('watchLater.title')} title={t('watchLater.title')}>
         <Bookmark size={15} aria-hidden="true" />
-        <span>稍后再看</span>
+        <span>{t('watchLater.title')}</span>
       </Link>
       <ThemeToggleButton />
     </>

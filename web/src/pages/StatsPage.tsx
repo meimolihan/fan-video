@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { BarChart3, Clock, Film, Trash2 } from 'lucide-react'
 import { statsApi, streamApi } from '@/api'
-import { useTranslation } from '@/i18n'
+import {useTranslation} from '@/i18n'
 import { useToast } from '@/components/Toast'
 import { useDialog } from '@/components/Dialog'
 import type { UserStatsOverview } from '@/types'

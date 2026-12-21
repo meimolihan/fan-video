@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '@/i18n'
 import { streamApi, strmApi, type MediaSTRMInfo } from '@/api'
 import {
   Activity,
@@ -121,7 +122,7 @@ export default function STRMDiagnostics({ mediaId, compact = false }: STRMDiagno
 
           <div className="mt-2.5 flex flex-wrap items-center gap-1">
             <Button type="button" variant="ghost" size="sm" onClick={copyDiag}>复制诊断信息</Button>
-            <Button type="button" variant="ghost" size="sm" onClick={runCheck}>重试</Button>
+            <Button type="button" variant="ghost" size="sm" onClick={runCheck}>{t('common.retry')}</Button>
             <Button type="button" variant="ghost" size="sm" onClick={() => setEditorOpen(true)} title="手动覆盖 UA / Referer / Cookie（会立即生效）">
               <Settings2 size={12} aria-hidden="true" /> 编辑请求头
             </Button>
@@ -213,7 +214,7 @@ function STRMHeaderEditor({ mediaId, onClose, onSaved }: EditorProps) {
       })
       onSaved()
     } catch (e) {
-      setErr(e instanceof Error ? e.message : '保存失败')
+      setErr(e instanceof Error ? e.message : t('common.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -232,7 +233,7 @@ function STRMHeaderEditor({ mediaId, onClose, onSaved }: EditorProps) {
         <ModalBody>
           {loading ? (
             <div className="flex min-h-40 items-center justify-center gap-2 text-sm text-[var(--nv-text-tertiary)]">
-              <Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> 加载中...
+              <Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />  {t('common.loading')}
             </div>
           ) : (
             <div className="space-y-4">
@@ -268,7 +269,7 @@ function STRMHeaderEditor({ mediaId, onClose, onSaved }: EditorProps) {
         </ModalBody>
 
         <ModalFooter>
-          <Button type="button" variant="ghost" onClick={onClose} disabled={saving}>取消</Button>
+          <Button type="button" variant="ghost" onClick={onClose} disabled={saving}>{t('common.cancel')}</Button>
           <Button type="button" variant="primary" onClick={save} disabled={loading || saving} loading={saving}>
             {saving ? <Loader2 size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Save size={14} aria-hidden="true" />}
             保存并重试

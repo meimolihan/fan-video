@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { t } from '@/i18n'
 import type { FolderNode } from '@/types'
 import {
   ChevronRight,
@@ -230,21 +231,21 @@ export default function FolderTree({
     return [
       {
         key: 'create',
-        label: '新建子文件夹',
+        label: t('common.newSubfolder'),
         icon: <FolderPlus size={14} aria-hidden="true" />,
         disabled: !onCreateFolder,
         onClick: () => onCreateFolder?.(node.path),
       },
       {
         key: 'rename',
-        label: '重命名',
+        label: t('common.rename'),
         icon: <Pencil size={14} aria-hidden="true" />,
         disabled: !onRenameFolder,
         onClick: () => onRenameFolder?.(node.path),
       },
       {
         key: 'refresh',
-        label: '刷新',
+        label: t('common.refresh'),
         icon: <RefreshCw size={14} aria-hidden="true" />,
         divider: true,
         disabled: !onRefreshFolder,
@@ -252,14 +253,14 @@ export default function FolderTree({
       },
       {
         key: 'copy-path',
-        label: '复制路径',
+        label: t('common.copyPath'),
         icon: <Copy size={14} aria-hidden="true" />,
         disabled: !onCopyPath,
         onClick: () => onCopyPath?.(node.path),
       },
       {
         key: 'delete',
-        label: '删除文件夹',
+        label: t('common.deleteFolder'),
         icon: <Trash2 size={14} aria-hidden="true" />,
         danger: true,
         divider: true,

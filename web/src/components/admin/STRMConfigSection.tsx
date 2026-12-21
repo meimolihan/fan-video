@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '@/i18n'
 import {
   Radio,
   Globe,
@@ -70,7 +71,7 @@ export default function STRMConfigSection() {
       setTip({ kind: 'ok', msg: '配置已保存' })
       window.setTimeout(() => setTip(null), 2500)
     } catch (error: unknown) {
-      setTip({ kind: 'err', msg: error instanceof Error ? error.message : '保存失败' })
+      setTip({ kind: 'err', msg: error instanceof Error ? error.message : t('common.saveFailed') })
     } finally {
       setSaving(false)
     }
@@ -272,7 +273,7 @@ function DomainTable({ title, hint, rows, onAdd, onRemove, onRename, onSetValue,
             <div key={domain} className="flex items-center gap-1.5">
               <Input defaultValue={domain} onBlur={(event) => onRename(domain, event.target.value.trim())} className="w-32 shrink-0 font-mono text-[11px]" placeholder="115.com" />
               <Input value={value} onChange={(event) => onSetValue(domain, event.target.value)} className="min-w-0 flex-1 font-mono text-[11px]" placeholder={placeholder} />
-              <Button type="button" variant="danger" size="sm" iconOnly onClick={() => onRemove(domain)} title="删除" aria-label={`删除 ${domain}`}>
+              <Button type="button" variant="danger" size="sm" iconOnly onClick={() => onRemove(domain)} title={t('common.delete')} aria-label={`删除 ${domain}`}>
                 <Trash2 size={12} aria-hidden="true" />
               </Button>
             </div>

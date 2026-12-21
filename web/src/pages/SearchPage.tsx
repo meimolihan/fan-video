@@ -400,7 +400,8 @@ export default function SearchPage() {
 
           <Button type="submit" variant="primary" size="md" disabled={!draftQuery.trim()}>
             <SearchIcon size={15} aria-hidden="true" />
-            搜索
+            
+            {t('common.search')}
           </Button>
 
           <Button
@@ -412,7 +413,8 @@ export default function SearchPage() {
             aria-controls="search-filter-panel"
           >
             <SlidersHorizontal size={15} aria-hidden="true" />
-            筛选
+            
+            {t('search.filter')}
             {hasActiveFilters && <span className="nv-search-filter-dot" aria-label="已启用筛选" />}
           </Button>
         </form>
@@ -491,7 +493,7 @@ export default function SearchPage() {
       {people.length > 0 && page === 1 && !loading && (
         <section className="nv-search-person-section" aria-labelledby="search-person-title">
           <div className="mb-3 flex items-baseline gap-2">
-            <h2 id="search-person-title" className="nv-section-title">人物</h2>
+            <h2 id="search-person-title" className="nv-section-title">{t('personDetail.personTag')}</h2>
             <span className="text-[11px] text-[var(--nv-text-tertiary)]">{people.length}</span>
           </div>
           <div className="scrollbar-hide flex gap-3 overflow-x-auto pb-2" role="list" aria-label="人物搜索结果">

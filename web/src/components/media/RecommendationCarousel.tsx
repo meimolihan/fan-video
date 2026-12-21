@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { t } from '@/i18n'
 import type { RecommendedMedia } from '@/types'
 import MediaCard from '@/components/MediaCard'
 import { EmptyState } from '@/components/design-system'
@@ -27,16 +28,17 @@ export default function RecommendationCarousel({ recommendations }: Recommendati
         title={(
           <span className="inline-flex items-center gap-2">
             <Film size={16} className="text-[var(--nv-action-primary)]" aria-hidden="true" />
-            <span id="recommendation-title">相似推荐</span>
+            <span id="recommendation-title">{t('media.similarRecommend')}</span>
           </span>
         )}
-        ariaLabel="相似推荐"
+        ariaLabel={t('media.similarRecommend')}
         itemCount={recommendations.length}
         fullItemsOnly
         className="nv-detail-recommendation-rail"
         action={(
           <Link to="/browse" className="nv-detail-section-more">
-            查看更多
+            
+            {t('common.viewMore')}
             <ChevronRight size={14} aria-hidden="true" />
           </Link>
         )}

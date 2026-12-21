@@ -4,7 +4,7 @@ import { usePosterVersion } from '@/stores/mediaRefresh'
 import { useToast } from '@/components/Toast'
 import { useDialog } from '@/components/Dialog'
 import { Button, EmptyState } from '@/components/design-system'
-import { useTranslation } from '@/i18n'
+import {useTranslation, t } from '@/i18n'
 import { usePageCache, invalidatePageCachePrefix } from '@/hooks/usePageCache'
 import { usePagination } from '@/hooks/usePagination'
 import { formatProgress, formatTime } from '@/utils/format'
@@ -37,11 +37,11 @@ function getHistoryBucket(dateStr: string) {
 
   if (diffDays <= 0) return '今天'
   if (diffDays < 7) return '最近 7 天'
-  return '更早'
+  return t('search.yearEarlier')
 }
 
 function groupHistory(items: WatchHistory[]): HistoryGroup[] {
-  const order = ['今天', '最近 7 天', '更早']
+  const order = ['今天', '最近 7 天', t('search.yearEarlier')]
   const buckets = new Map<string, WatchHistory[]>()
 
   items.forEach((item) => {
@@ -94,9 +94,9 @@ export default function HistoryPage() {
 
   const handleClear = async () => {
     const ok = await dialog.confirm({
-      title: t('history.clearConfirmTitle') || '清空观看历史',
+      title: t('history.clearConfirmTitle') || t('history.clearConfirmTitle'),
       message: t('history.clearConfirm'),
-      confirmText: t('history.clear') || '清空',
+      confirmText: t('history.clear') || t('history.clear'),
       variant: 'danger',
     })
     if (!ok) return
@@ -243,7 +243,8 @@ export default function HistoryPage() {
                       <div className="nv-history-card-footer">
                         <Link to={`/play/${item.media_id}`} className="nv-history-continue-action">
                           <Play size={13} fill="currentColor" aria-hidden="true" />
-                          继续播放
+                          
+                          {t('hero.continuePlaySimple')}
                         </Link>
                         <span>{formatDate(item.updated_at)}</span>
                       </div>

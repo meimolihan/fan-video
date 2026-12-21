@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { t } from '@/i18n'
 import { Check, Globe } from 'lucide-react'
 import clsx from 'clsx'
 import { useI18nStore, SUPPORTED_LOCALES } from '@/i18n'
@@ -38,11 +39,11 @@ export default function LanguageSwitcher({ className, buttonClassName, compact =
           aria-expanded={open}
         >
           <span className="nv-rail-icon"><Globe size={17} aria-hidden="true" /></span>
-          <span className="nv-rail-label">语言</span>
+          <span className="nv-rail-label">{t('nav.language')}</span>
         </button>
 
         {open && (
-          <div className="nv-menu absolute bottom-0 left-[calc(100%+10px)] z-[var(--nv-z-dropdown)] w-44" role="menu" aria-label="选择语言">
+          <div className="nv-menu absolute bottom-0 left-[calc(100%+10px)] z-[var(--nv-z-dropdown)] w-44" role="menu" aria-label={t('common.selectLanguage')}>
             {SUPPORTED_LOCALES.map((lang) => {
               const active = locale === lang.code
               return (
@@ -84,7 +85,7 @@ export default function LanguageSwitcher({ className, buttonClassName, compact =
       </Button>
 
       {open && (
-        <div className="nv-menu absolute bottom-full left-0 z-[var(--nv-z-dropdown)] mb-2 w-48" role="menu" aria-label="选择语言">
+        <div className="nv-menu absolute bottom-full left-0 z-[var(--nv-z-dropdown)] mb-2 w-48" role="menu" aria-label={t('common.selectLanguage')}>
           {SUPPORTED_LOCALES.map((lang) => {
             const active = locale === lang.code
             return (

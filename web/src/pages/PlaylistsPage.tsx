@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp, ListVideo, Play, Plus, Trash2, X } from 'lucide
 import { playlistApi, streamApi } from '@/api'
 import { useToast } from '@/components/Toast'
 import { useDialog } from '@/components/Dialog'
-import { useTranslation } from '@/i18n'
+import {useTranslation} from '@/i18n'
 import { usePagination } from '@/hooks/usePagination'
 import Pagination from '@/components/Pagination'
 import type { Playlist } from '@/types'
@@ -53,9 +53,9 @@ export default function PlaylistsPage() {
 
   const handleDelete = async (id: string) => {
     const ok = await dialog.confirm({
-      title: t('playlists.deleteConfirmTitle') || '删除播放列表',
+      title: t('playlists.deleteConfirmTitle') || t('playlists.deleteConfirmTitle'),
       message: t('playlists.deleteConfirm'),
-      confirmText: t('playlists.delete') || '删除',
+      confirmText: t('playlists.delete') || t('common.delete'),
       variant: 'danger',
     })
     if (!ok) return

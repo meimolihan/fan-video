@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Loader2, LogIn, UserPlus } from 'lucide-react'
 import { useAuthStore } from '@/stores/auth'
 import { authApi } from '@/api'
-import { useTranslation } from '@/i18n'
+import {useTranslation} from '@/i18n'
 import AuthShell from '@/components/auth/AuthShell'
 import { Button, Input } from '@/components/design-system'
 
@@ -161,7 +161,8 @@ export default function LoginPage() {
         {isRegister && initialized && inviteRequired && (
           <div className="space-y-1.5">
             <label htmlFor="auth-invite-code" className="block text-xs font-semibold uppercase tracking-[0.08em] text-[var(--nv-text-secondary)]">
-              邀请码
+              
+              {t('family.inviteCode')}
             </label>
             <Input
               id="auth-invite-code"

@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/stores/auth'
 import { useThemeStore } from '@/stores/theme'
-import { useTranslation } from '@/i18n'
+import {useTranslation} from '@/i18n'
 import { BottomNavigation, NavigationRailLink, NavigationRailSection } from '@/ui'
 import {
   Bookmark,
@@ -34,7 +34,7 @@ export default function Sidebar({ collapsed = false, onCollapsedChange }: Sideba
   const navigate = useNavigate()
   const isDarkTheme = theme === 'dark'
   const themeActionLabel = isDarkTheme ? t('nav.switchToLight') : t('nav.switchToDark')
-  const collapseActionLabel = collapsed ? '展开侧边栏' : '收起侧边栏'
+  const collapseActionLabel = collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')
 
   const displayName = user?.nickname?.trim() || user?.username || 'Admin'
   const initials = displayName.slice(0, 1).toUpperCase()
@@ -43,11 +43,11 @@ export default function Sidebar({ collapsed = false, onCollapsedChange }: Sideba
     {
       to: '/browse',
       icon: <Film size={18} aria-hidden="true" />,
-      label: '影视库',
+      label: t('nav.mediaLibrary'),
       activeOn: ['/media/', '/series/', '/collections/'],
     },
     { to: '/search', icon: <Search size={18} aria-hidden="true" />, label: t('nav.search') },
-    { to: '/my', icon: <UserRound size={18} aria-hidden="true" />, label: '我的' },
+    { to: '/my', icon: <UserRound size={18} aria-hidden="true" />, label: t('nav.mine') },
   ]
 
   const handleLogout = () => {
@@ -57,7 +57,7 @@ export default function Sidebar({ collapsed = false, onCollapsedChange }: Sideba
 
   return (
     <>
-      <aside id="main-sidebar" className="nv-rail" aria-label="主导航" data-collapsed={collapsed ? 'true' : 'false'}>
+      <aside id="main-sidebar" className="nv-rail" aria-label={t('nav.mainNav')} data-collapsed={collapsed ? 'true' : 'false'}>
         <div className="nv-rail-brand-row">
           <div className="nv-rail-brand" aria-hidden="true">
             <img
@@ -91,20 +91,20 @@ export default function Sidebar({ collapsed = false, onCollapsedChange }: Sideba
         <nav className="nv-rail-scroll">
           <NavigationRailSection>
             <NavigationRailLink to="/" end icon={<Home size={17} aria-hidden="true" />} label={t('nav.home')} />
-            <NavigationRailLink to="/browse" icon={<Film size={17} aria-hidden="true" />} label="影视库" />
-            <NavigationRailLink to="/collections" icon={<Layers size={17} aria-hidden="true" />} label="合集" />
+            <NavigationRailLink to="/browse" icon={<Film size={17} aria-hidden="true" />} label={t('nav.mediaLibrary')} />
+            <NavigationRailLink to="/collections" icon={<Layers size={17} aria-hidden="true" />} label={t('media.collection')} />
             <NavigationRailLink to="/search" icon={<Search size={17} aria-hidden="true" />} label={t('nav.search')} />
-            <NavigationRailLink to="/my" icon={<UserRound size={17} aria-hidden="true" />} label="我的" />
+            <NavigationRailLink to="/my" icon={<UserRound size={17} aria-hidden="true" />} label={t('nav.mine')} />
           </NavigationRailSection>
 
-          <NavigationRailSection title="我的列表">
-            <NavigationRailLink to="/favorites" icon={<Heart size={17} aria-hidden="true" />} label="收藏" />
-            <NavigationRailLink to="/watch-later" icon={<Bookmark size={17} aria-hidden="true" />} label="稍后再看" />
+          <NavigationRailSection title={t('nav.myList')}>
+            <NavigationRailLink to="/favorites" icon={<Heart size={17} aria-hidden="true" />} label={t('media.favorite')} />
+            <NavigationRailLink to="/watch-later" icon={<Bookmark size={17} aria-hidden="true" />} label={t('watchLater.title')} />
           </NavigationRailSection>
 
           {user?.role === 'admin' && (
-            <NavigationRailSection title="更多">
-              <NavigationRailLink to="/admin" icon={<Settings size={17} aria-hidden="true" />} label="管理中心" />
+            <NavigationRailSection title={t('common.more')}>
+              <NavigationRailLink to="/admin" icon={<Settings size={17} aria-hidden="true" />} label={t('nav.managementCenter')} />
             </NavigationRailSection>
           )}
         </nav>
@@ -114,7 +114,7 @@ export default function Sidebar({ collapsed = false, onCollapsedChange }: Sideba
             type="button"
             className="nv-rail-profile"
             onClick={() => navigate('/profile')}
-            aria-label="打开个人资料"
+            aria-label={t('nav.openProfile')}
             title={collapsed ? `${displayName} · ${user?.role === 'admin' ? 'admin' : 'user'}` : undefined}
           >
             <div className="nv-rail-avatar" aria-hidden="true">{initials}</div>
@@ -128,8 +128,8 @@ export default function Sidebar({ collapsed = false, onCollapsedChange }: Sideba
               type="button"
               className="nv-rail-action"
               onClick={() => navigate(user?.role === 'admin' ? '/admin' : '/profile')}
-              aria-label={user?.role === 'admin' ? '管理中心' : '个人资料'}
-              title={user?.role === 'admin' ? '管理中心' : '个人资料'}
+              aria-label={user?.role === 'admin' ? t('nav.managementCenter') : t('user.profile')}
+              title={user?.role === 'admin' ? t('nav.managementCenter') : t('user.profile')}
             >
               <Settings size={16} aria-hidden="true" />
             </button>

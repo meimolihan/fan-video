@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, KeyRound, Loader2, LogOut } from 'lucide-react'
 import { authApi } from '@/api'
 import { useAuthStore } from '@/stores/auth'
-import { useTranslation } from '@/i18n'
+import {useTranslation, t } from '@/i18n'
 import { formatErrMsg } from '@/utils/error'
 import AuthShell from '@/components/auth/AuthShell'
 import { Button, Input } from '@/components/design-system'
@@ -65,7 +65,7 @@ export default function ForceChangePasswordPage() {
 
         <PasswordField
           id="current-password"
-          label="当前密码"
+          label={t('profile.currentPassword')}
           value={oldPwd}
           onChange={setOldPwd}
           autoComplete="current-password"
@@ -73,7 +73,7 @@ export default function ForceChangePasswordPage() {
         />
         <PasswordField
           id="new-password"
-          label="新密码"
+          label={t('profile.newPassword')}
           value={newPwd}
           onChange={setNewPwd}
           autoComplete="new-password"
@@ -81,7 +81,7 @@ export default function ForceChangePasswordPage() {
         />
         <PasswordField
           id="confirm-password"
-          label="确认新密码"
+          label={t('profile.confirmPassword')}
           value={newPwd2}
           onChange={setNewPwd2}
           autoComplete="new-password"
@@ -90,13 +90,14 @@ export default function ForceChangePasswordPage() {
 
         <Button type="submit" variant="primary" size="lg" className="w-full" disabled={loading}>
           {loading && <Loader2 size={17} className="animate-spin" aria-hidden="true" />}
-          {loading ? '处理中...' : '修改密码并继续'}
+          {loading ? t('auth.processing') : '修改密码并继续'}
         </Button>
 
         <div className="border-t border-[var(--nv-border-subtle)] pt-4 text-center">
           <Button type="button" variant="ghost" size="sm" onClick={handleLogout}>
             <LogOut size={15} aria-hidden="true" />
-            退出登录
+            
+            {t('nav.logout')}
           </Button>
         </div>
       </form>
@@ -142,7 +143,7 @@ function PasswordField({
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
-          aria-label={visible ? '隐藏密码' : '显示密码'}
+          aria-label={visible ? t('auth.hidePassword') : t('auth.showPassword')}
           aria-pressed={visible}
           className="absolute right-1 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-[var(--nv-text-tertiary)] transition-colors hover:bg-[var(--nv-fill-hover)] hover:text-[var(--nv-text-secondary)] focus:outline-none focus-visible:shadow-[var(--nv-shadow-focus)]"
         >

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { t } from '@/i18n'
 import type { FileDetail, Media, TechSpecs } from '@/types'
 import { formatSize } from '@/utils/format'
 import { AudioLines, Gauge, HardDrive, Monitor, Palette, PanelsTopLeft, ScanLine, Video } from 'lucide-react'
@@ -132,14 +133,14 @@ export default function MediaDetailTechOverview({ media, techSpecs, fileInfo }: 
       </div>
 
       <div className="nv-detail-tech-grid">
-        <DetailMetric icon={<Monitor size={15} />} label="分辨率" value={resolution} />
+        <DetailMetric icon={<Monitor size={15} />} label={t('media.resolution')} value={resolution} />
         <DetailMetric icon={<Video size={15} />} label="视频编码" value={codecLabel(mainVideo?.codec_name || media.video_codec, mainVideo?.profile)} />
         <DetailMetric icon={<Palette size={15} />} label="动态范围" value={hdrLabel(mainVideo)} />
         <DetailMetric icon={<ScanLine size={15} />} label="帧率" value={parseFrameRate(mainVideo?.avg_frame_rate || mainVideo?.r_frame_rate)} />
         <DetailMetric icon={<AudioLines size={15} />} label="音频" value={audioLabel(mainAudio, media.audio_codec)} />
         <DetailMetric icon={<Gauge size={15} />} label="总码率" value={formatBitrate(format?.bit_rate || mainVideo?.bit_rate)} />
         <DetailMetric icon={<PanelsTopLeft size={15} />} label="容器" value={container} />
-        <DetailMetric icon={<HardDrive size={15} />} label="大小" value={sourceSize > 0 ? formatSize(sourceSize) : '--'} />
+        <DetailMetric icon={<HardDrive size={15} />} label={t('common.size')} value={sourceSize > 0 ? formatSize(sourceSize) : '--'} />
       </div>
     </section>
   )

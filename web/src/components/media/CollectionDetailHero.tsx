@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { t } from '@/i18n'
 import { ArrowLeft, Calendar, Layers, Star } from 'lucide-react'
 import { streamApi } from '@/api'
 import type { CollectionWithMedia } from '@/types'
@@ -39,7 +40,8 @@ export default function CollectionDetailHero({ data, movieCount, onBack }: Colle
       <div className="nv-collection-hero-inner relative">
         <Button type="button" variant="secondary" size="sm" onClick={onBack} className="nv-collection-hero-back">
           <ArrowLeft size={14} aria-hidden="true" />
-          返回
+          
+          {t('common.back')}
         </Button>
 
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end">
@@ -55,7 +57,7 @@ export default function CollectionDetailHero({ data, movieCount, onBack }: Colle
 
           <div className="min-w-0 flex-1 pb-1">
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <Tag tone="brand">系列合集</Tag>
+              <Tag tone="brand">{t('media.seriesCollection')}</Tag>
               <Tag><span className="text-[var(--nv-status-warning)] font-bold">{movieCount}</span> 部视频</Tag>
               {stats.yearRange && <Tag><Calendar size={11} />{stats.yearRange}</Tag>}
               {stats.averageRating > 0 && <Tag tone="rating"><Star size={11} fill="currentColor" />均分 {stats.averageRating.toFixed(1)}</Tag>}

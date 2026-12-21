@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { t } from '@/i18n'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { mediaApi, seriesApi, streamApi } from '@/api'
 import { useToast } from '@/components/Toast'
@@ -263,13 +264,13 @@ export default function LibraryPage() {
     <div className="nv-section-stack">
       <div className="flex flex-wrap items-center gap-1 border-b border-[var(--nv-border-subtle)] pb-3" role="group" aria-label="媒体库内容类型">
         <ContentTabButton active={viewTab === 'all'} onClick={() => setViewTab('all')} icon={<Film size={14} />} label="全部内容" count={total} />
-        {hasSeries && <ContentTabButton active={viewTab === 'series'} onClick={() => setViewTab('series')} icon={<Tv size={14} />} label="剧集合集" count={deduplicatedSeries.length} />}
+        {hasSeries && <ContentTabButton active={viewTab === 'series'} onClick={() => setViewTab('series')} icon={<Tv size={14} />} label={t('count.totalSeries')} count={deduplicatedSeries.length} />}
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
         <SearchField value={searchQuery} onChange={(event) => updateUrl({ q: event.target.value || null })} placeholder="筛选此媒体库" wrapperClassName="min-w-[190px] flex-1 lg:max-w-sm" aria-label="筛选此媒体库" />
         <Button type="button" variant={showFilters || activeFilterCount > 0 ? 'secondary' : 'ghost'} size="sm" onClick={() => setShowFilters((value) => !value)} aria-expanded={showFilters}>
-          <SlidersHorizontal size={14} />筛选{activeFilterCount > 0 && <Tag tone="brand">{activeFilterCount}</Tag>}
+          <SlidersHorizontal size={14} />{t('search.filter')}{activeFilterCount > 0 && <Tag tone="brand">{activeFilterCount}</Tag>}
         </Button>
         <Select value={sortValue} onChange={(event) => updateUrl({ sort: event.target.value === 'created_desc' ? null : event.target.value })} aria-label="媒体库排序" className="!w-auto min-w-28">
           {SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -283,20 +284,20 @@ export default function LibraryPage() {
 
       {showFilters && (
         <Surface variant="glass" className="space-y-2.5 p-3 sm:p-4">
-          {allCountries.length > 0 && <FilterGroup icon={<Globe size={12} />} label="地区"><FilterChip selected={!selectedCountry} onClick={() => updateUrl({ country: null })}>全部</FilterChip>{allCountries.map((country) => <FilterChip key={country} selected={selectedCountry === country} onClick={() => updateUrl({ country: selectedCountry === country ? null : country })}>{country}</FilterChip>)}</FilterGroup>}
-          <FilterGroup icon={<Calendar size={12} />} label="年份">{YEAR_RANGES.map((range) => <FilterChip key={range.label} selected={yearRange.min === range.min && yearRange.max === range.max} onClick={() => updateUrl({ year_min: range.min > 0 ? String(range.min) : null, year_max: range.max > 0 ? String(range.max) : null })}>{range.label}</FilterChip>)}</FilterGroup>
-          <FilterGroup icon={<Star size={12} />} label="最低评分">{RATING_OPTIONS.map((option) => <FilterChip key={option.value} selected={minRating === option.value} onClick={() => updateUrl({ rating: option.value > 0 ? String(option.value) : null })}>{option.label}</FilterChip>)}</FilterGroup>
-          {activeFilterCount > 0 && <div className="flex justify-end border-t border-[var(--nv-border-subtle)] pt-2.5"><Button type="button" variant="ghost" size="sm" onClick={clearAllFilters}><X size={13} />清除所有筛选</Button></div>}
+          {allCountries.length > 0 && <FilterGroup icon={<Globe size={12} />} label={t('common.region')}><FilterChip selected={!selectedCountry} onClick={() => updateUrl({ country: null })}>{t('common.all')}</FilterChip>{allCountries.map((country) => <FilterChip key={country} selected={selectedCountry === country} onClick={() => updateUrl({ country: selectedCountry === country ? null : country })}>{country}</FilterChip>)}</FilterGroup>}
+          <FilterGroup icon={<Calendar size={12} />} label={t('media.year')}>{YEAR_RANGES.map((range) => <FilterChip key={range.label} selected={yearRange.min === range.min && yearRange.max === range.max} onClick={() => updateUrl({ year_min: range.min > 0 ? String(range.min) : null, year_max: range.max > 0 ? String(range.max) : null })}>{range.label}</FilterChip>)}</FilterGroup>
+          <FilterGroup icon={<Star size={12} />} label={t('search.minRating')}>{RATING_OPTIONS.map((option) => <FilterChip key={option.value} selected={minRating === option.value} onClick={() => updateUrl({ rating: option.value > 0 ? String(option.value) : null })}>{option.label}</FilterChip>)}</FilterGroup>
+          {activeFilterCount > 0 && <div className="flex justify-end border-t border-[var(--nv-border-subtle)] pt-2.5"><Button type="button" variant="ghost" size="sm" onClick={clearAllFilters}><X size={13} />{t('search.clearFilters')}</Button></div>}
         </Surface>
       )}
 
-      {hasLocalFilter && <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--nv-text-tertiary)]" aria-live="polite"><span>找到 <strong className="font-semibold text-[var(--nv-text-secondary)]">{resultCount}</strong> 个结果</span><Button type="button" variant="ghost" size="sm" onClick={clearAllFilters}>清除</Button></div>}
+      {hasLocalFilter && <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--nv-text-tertiary)]" aria-live="polite"><span>{t('search.found')} <strong className="font-semibold text-[var(--nv-text-secondary)]">{resultCount}</strong>  {t('search.results2')}</span><Button type="button" variant="ghost" size="sm" onClick={clearAllFilters}>清除</Button></div>}
 
       {loading ? (
         <LibrarySkeleton viewMode={viewMode} />
       ) : viewTab === 'all' ? (
         pagedMixed.length === 0 ? (
-          <EmptyState icon={<Film size={24} />} title={hasLocalFilter ? '没有找到匹配的内容' : '此媒体库暂无内容'} description={hasLocalFilter ? '尝试调整筛选条件或使用其他关键词。' : '扫描媒体文件后，内容会显示在这里。'} action={hasLocalFilter ? <Button variant="secondary" size="sm" onClick={clearAllFilters}>清除所有筛选</Button> : undefined} />
+          <EmptyState icon={<Film size={24} />} title={hasLocalFilter ? '没有找到匹配的内容' : '此媒体库暂无内容'} description={hasLocalFilter ? '尝试调整筛选条件或使用其他关键词。' : '扫描媒体文件后，内容会显示在这里。'} action={hasLocalFilter ? <Button variant="secondary" size="sm" onClick={clearAllFilters}>{t('search.clearFilters')}</Button> : undefined} />
         ) : viewMode === 'grid' ? (
           <SharedMediaGrid>{pagedMixed.map((item) => item.type === 'series' && item.series ? <MediaCard key={`s-${item.series.id}`} series={item.series} /> : item.media ? <MediaCard key={`m-${item.media.id}`} media={item.media} /> : null)}</SharedMediaGrid>
         ) : viewMode === 'list' ? (
@@ -305,7 +306,7 @@ export default function LibraryPage() {
           <SharedMediaGrid variant="poster">{pagedMixed.map((item) => <LibraryPosterItem key={item.type === 'series' ? `s-${item.series?.id}` : `m-${item.media?.id}`} item={item} />)}</SharedMediaGrid>
         )
       ) : pagedSeries.length === 0 ? (
-        <EmptyState icon={<Tv size={24} />} title={hasLocalFilter ? '没有找到匹配的剧集' : '此媒体库暂无剧集合集'} description={hasLocalFilter ? '尝试调整筛选条件或使用其他关键词。' : '识别到剧集后，合集会显示在这里。'} action={hasLocalFilter ? <Button variant="secondary" size="sm" onClick={clearAllFilters}>清除所有筛选</Button> : undefined} />
+        <EmptyState icon={<Tv size={24} />} title={hasLocalFilter ? '没有找到匹配的剧集' : '此媒体库暂无剧集合集'} description={hasLocalFilter ? '尝试调整筛选条件或使用其他关键词。' : '识别到剧集后，合集会显示在这里。'} action={hasLocalFilter ? <Button variant="secondary" size="sm" onClick={clearAllFilters}>{t('search.clearFilters')}</Button> : undefined} />
       ) : viewMode === 'grid' ? (
         <SharedMediaGrid>{pagedSeries.map((series) => <MediaCard key={series.id} series={series} />)}</SharedMediaGrid>
       ) : viewMode === 'list' ? (
@@ -381,7 +382,7 @@ function LibraryListItem({ item, series: seriesProp }: { item?: MixedItem; serie
         fallback={isSeries ? <Tv size={15} aria-hidden="true" /> : <Film size={15} aria-hidden="true" />}
       />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2"><h3 className="truncate text-xs font-medium text-[var(--nv-text-primary)]">{title}</h3>{isSeries && <Tag>剧集</Tag>}</div>
+        <div className="flex items-center gap-2"><h3 className="truncate text-xs font-medium text-[var(--nv-text-primary)]">{title}</h3>{isSeries && <Tag>{t('media.episode')}</Tag>}</div>
         <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[10px] text-[var(--nv-text-tertiary)]">{year > 0 && <span>{year}</span>}{country && <span>{country}</span>}{duration > 0 && <span>{formatDuration(duration)}</span>}</div>
         {overview && <p className="mt-1 line-clamp-1 text-[10px] text-[var(--nv-text-tertiary)]">{overview}</p>}
       </div>
@@ -391,7 +392,7 @@ function LibraryListItem({ item, series: seriesProp }: { item?: MixedItem; serie
           type="button"
           onClick={(event) => { event.preventDefault(); event.stopPropagation(); navigate(`/play/${media.id}`) }}
           aria-label={`播放 ${title}`}
-          title="立即播放"
+          title={t('home.playNow')}
           className="mr-2 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--nv-action-primary)] text-[var(--nv-text-on-brand)] transition-transform duration-150 hover:scale-110"
         >
           <Play size={13} fill="currentColor" aria-hidden="true" />
@@ -430,7 +431,7 @@ function LibraryPosterItem({ item, series: seriesProp }: { item?: MixedItem; ser
               type="button"
               onClick={(event) => { event.preventDefault(); event.stopPropagation(); navigate(`/play/${media.id}`) }}
               aria-label={`播放 ${title}`}
-              title="立即播放"
+              title={t('home.playNow')}
               className="grid h-[34px] w-[34px] place-items-center rounded-full bg-[var(--nv-action-primary)] text-[var(--nv-text-on-brand)] transition-transform duration-150 hover:scale-110"
             >
               <Play size={13} fill="currentColor" aria-hidden="true" />
@@ -440,7 +441,7 @@ function LibraryPosterItem({ item, series: seriesProp }: { item?: MixedItem; ser
           )}
         </div>
         {rating > 0 && <Tag tone="quality" className="absolute left-1.5 top-1.5 z-30"><Star size={9} fill="currentColor" />{rating.toFixed(1)}</Tag>}
-        {isSeries && <Tag tone="quality" className="absolute bottom-1.5 right-1.5 z-30">剧集</Tag>}
+        {isSeries && <Tag tone="quality" className="absolute bottom-1.5 right-1.5 z-30">{t('media.episode')}</Tag>}
       </MediaArtwork>
       <p className="mt-1.5 truncate text-[11px] font-medium text-[var(--nv-text-primary)]">{title}</p>
     </Link>

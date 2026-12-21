@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'
+import { t } from '@/i18n'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import clsx from 'clsx'
@@ -114,7 +115,7 @@ export function ModalHeader({ title, description, onClose, icon, className, ...p
           data-variant="ghost"
           data-size="sm"
           data-icon-only="true"
-          aria-label="关闭"
+          aria-label={t('common.close')}
         >
           <X size={16} aria-hidden="true" />
         </button>

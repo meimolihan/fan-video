@@ -1,7 +1,7 @@
 import { ArrowLeft, ExternalLink, Film, Tv, User } from 'lucide-react'
 import type { Person } from '@/types'
 import { streamApi } from '@/api'
-import { useTranslation } from '@/i18n'
+import {useTranslation} from '@/i18n'
 import { Button, Tag, buttonClassName } from '@/components/design-system'
 import { HeroContent, MediaArtwork } from '@/ui'
 

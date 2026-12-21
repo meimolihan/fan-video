@@ -9,6 +9,10 @@ import { installMediaDetailHeroEnhancer } from './utils/mediaDetailHeroEnhancer'
 import './styles/base.css'
 import './styles/pages-theme.css'
 import './styles/app-ui.css'
+// 主题令牌收敛层与组件占位样式放在独立分片，并最后加载：
+// 同为 [data-theme="x"] 特异性时，靠后加载者胜出，才能稳定覆盖前面三个历史文件里的同名令牌。
+import './styles/theme-tokens.css'
+import './styles/placeholders.css'
 
 const SW_DEV_RELOAD_KEY = 'nowen-sw-dev-cleanup-reload'
 const SW_UPDATE_RELOAD_KEY = 'nowen-sw-production-update-reload'

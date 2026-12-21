@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { t } from '@/i18n'
 import { FolderOpen, History, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/design-system'
 import type { TabType } from './constants'
@@ -56,11 +57,11 @@ export default function FileManagerShell({
 
         {activeTab === 'files' && (
           <div className="mb-1 flex shrink-0 items-center gap-1">
-            <Button type="button" variant="ghost" size="sm" onClick={onOpenLogs} title="操作日志">
+            <Button type="button" variant="ghost" size="sm" onClick={onOpenLogs} title={t('common.operationLog')}>
               <History size={14} aria-hidden="true" />
-              <span className="hidden sm:inline">日志</span>
+              <span className="hidden sm:inline">{t('admin.tabLogs')}</span>
             </Button>
-            <Button type="button" variant="ghost" size="sm" iconOnly onClick={onRefresh} aria-label="刷新" title="刷新">
+            <Button type="button" variant="ghost" size="sm" iconOnly onClick={onRefresh} aria-label={t('common.refresh')} title={t('common.refresh')}>
               <RefreshCw size={14} aria-hidden="true" />
             </Button>
           </div>

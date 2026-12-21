@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { t } from '@/i18n'
 import {
   Grid3X3,
   LayoutList,
@@ -24,15 +25,16 @@ import { FilterChip, MediaGrid, SegmentedControl } from '@/ui'
 
 type ViewMode = 'grid' | 'list'
 
+// label 为 i18n key，渲染时通过 t() 解析
 const SORT_OPTIONS = [
-  { value: 'created_desc', label: '最近创建' },
-  { value: 'created_asc', label: '最早创建' },
-  { value: 'updated_desc', label: '最近更新' },
-  { value: 'updated_asc', label: '最早更新' },
-  { value: 'name_asc', label: '名称 A-Z' },
-  { value: 'name_desc', label: '名称 Z-A' },
-  { value: 'count_desc', label: '视频最多' },
-  { value: 'count_asc', label: '视频最少' },
+  { value: 'created_desc', label: 'sort.createdDesc' },
+  { value: 'created_asc', label: 'sort.createdAsc' },
+  { value: 'updated_desc', label: 'common.recentlyUpdated' },
+  { value: 'updated_asc', label: 'sort.updatedAsc' },
+  { value: 'name_asc', label: 'sort.nameAsc' },
+  { value: 'name_desc', label: 'sort.nameDesc' },
+  { value: 'count_desc', label: 'sort.countDesc' },
+  { value: 'count_asc', label: 'sort.countAsc' },
 ] as const
 
 type SortValue = typeof SORT_OPTIONS[number]['value']
@@ -222,7 +224,8 @@ export default function CollectionsPage() {
 
           <Button type="submit" variant="primary" size="md" disabled={!searchKeyword.trim()}>
             <SearchIcon size={15} aria-hidden="true" />
-            搜索
+            
+            {t('common.search')}
           </Button>
 
           <Button
@@ -234,7 +237,8 @@ export default function CollectionsPage() {
             aria-controls="collections-filter-panel"
           >
             <SlidersHorizontal size={15} aria-hidden="true" />
-            筛选
+            
+            {t('search.filter')}
             {hasActiveFilter && <span className="nv-search-filter-dot" aria-label="已启用筛选" />}
           </Button>
         </form>
@@ -272,10 +276,10 @@ export default function CollectionsPage() {
               <Select
                 value={filterLibrary}
                 onChange={(event) => updateParams({ library_id: event.target.value || null }, true)}
-                aria-label="媒体库"
+                aria-label={t('nav.libraries')}
                 className="!w-auto min-w-40"
               >
-                <option value="">全部媒体库</option>
+                <option value="">{t('common.allLibraries')}</option>
                 {visibleLibraries.map((library) => <option key={library.id} value={library.id}>{library.name}</option>)}
               </Select>
             </FilterRow>
@@ -288,7 +292,7 @@ export default function CollectionsPage() {
               aria-label="合集排序"
               className="!w-auto min-w-40"
             >
-              {SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              {SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{t(option.label)}</option>)}
             </Select>
           </FilterRow>
 

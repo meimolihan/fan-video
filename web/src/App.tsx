@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { t, useI18nStore } from '@/i18n'
 import { lazy, Suspense, useEffect } from 'react'
 import { useAuthStore } from '@/stores/auth'
 import { useServerProfileStore } from '@/stores/serverProfile'
@@ -59,7 +60,7 @@ function PageLoader() {
             aria-hidden="true"
           />
         </div>
-        <span className="text-sm font-medium text-[var(--nv-text-tertiary)]">加载中...</span>
+        <span className="text-sm font-medium text-[var(--nv-text-tertiary)]">{t('common.loading')}</span>
       </div>
     </div>
   )
@@ -84,6 +85,12 @@ function ForceChangePasswordRoute() {
 }
 
 export default function App() {
+  // 订阅语言状态（locale + nonce）：应用无 React.memo，语言切换时本组件重渲染
+  // 带动整棵组件树重渲染，使各模块中通过全局 t() 读取的文案同步更新。
+  // nonce 额外覆盖「异步语言包加载完成」这一时机。
+  useI18nStore((s) => s.locale)
+  useI18nStore((s) => s.nonce)
+
   return (
     <ToastProvider>
       <DialogProvider>

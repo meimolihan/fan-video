@@ -3,7 +3,7 @@ import { commentApi } from '@/api'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/components/Toast'
 import { useDialog } from '@/components/Dialog'
-import { useTranslation } from '@/i18n'
+import {useTranslation} from '@/i18n'
 import type { Comment } from '@/types'
 import { ChevronDown, ChevronUp, MessageSquare, Send, Star, Trash2 } from 'lucide-react'
 import { Button, EmptyState, Input, Surface, Tag } from '@/components/design-system'
@@ -70,8 +70,8 @@ export default function CommentSection({ mediaId }: CommentSectionProps) {
   const handleDelete = async (id: string) => {
     const ok = await dialog.confirm({
       title: t('comment.deleteConfirm'),
-      confirmText: t('common.delete') ?? '删除',
-      cancelText: t('common.cancel') ?? '取消',
+      confirmText: t('common.delete') ?? t('common.delete'),
+      cancelText: t('common.cancel') ?? t('common.cancel'),
       variant: 'danger',
     })
     if (!ok) return
@@ -115,7 +115,7 @@ export default function CommentSection({ mediaId }: CommentSectionProps) {
             <MessageSquare size={17} />
           </span>
           <span className="nv-comment-summary-copy">
-            <span id="comment-section-title" className="nv-comment-summary-title">评价</span>
+            <span id="comment-section-title" className="nv-comment-summary-title">{t('comment.rating')}</span>
             <span className="nv-comment-summary-meta">{summaryText}</span>
           </span>
         </span>
@@ -127,7 +127,7 @@ export default function CommentSection({ mediaId }: CommentSectionProps) {
               {avgRating.toFixed(1)}
             </Tag>
           )}
-          <span className="nv-comment-summary-toggle-label">{expanded ? '收起' : '查看评价'}</span>
+          <span className="nv-comment-summary-toggle-label">{expanded ? t('mediaInfo.collapse') : t('comment.viewRating')}</span>
           {expanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
         </span>
       </button>
@@ -174,7 +174,7 @@ export default function CommentSection({ mediaId }: CommentSectionProps) {
               />
               <Button type="button" variant="primary" onClick={() => void handleSubmit()} disabled={!content.trim()}>
                 <Send size={15} aria-hidden="true" />
-                {t('comment.submit') || '发表'}
+                {t('comment.submit') || t('comment.submit')}
               </Button>
             </div>
           </Surface>
@@ -204,7 +204,7 @@ export default function CommentSection({ mediaId }: CommentSectionProps) {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <span className="truncate text-sm font-medium text-[var(--nv-text-primary)]">
-                            {comment.user?.username || '未知用户'}
+                            {comment.user?.username || t('comment.unknownUser')}
                           </span>
                           <time className="text-xs text-[var(--nv-text-tertiary)]" dateTime={comment.created_at}>
                             {formatDate(comment.created_at)}
@@ -227,8 +227,8 @@ export default function CommentSection({ mediaId }: CommentSectionProps) {
                         iconOnly
                         onClick={() => void handleDelete(comment.id)}
                         className="opacity-70 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
-                        aria-label={t('common.delete') ?? '删除'}
-                        title={t('common.delete') ?? '删除'}
+                        aria-label={t('common.delete') ?? t('common.delete')}
+                        title={t('common.delete') ?? t('common.delete')}
                       >
                         <Trash2 size={14} aria-hidden="true" />
                       </Button>
@@ -243,7 +243,7 @@ export default function CommentSection({ mediaId }: CommentSectionProps) {
           )}
 
           {totalPages > 1 && (
-            <nav className="nv-comment-pagination flex flex-wrap justify-center gap-1.5 pt-2" aria-label="评论分页">
+            <nav className="nv-comment-pagination flex flex-wrap justify-center gap-1.5 pt-2" aria-label={t('comment.pagination')}>
               {Array.from({ length: totalPages }, (_, index) => index + 1).map((pageNumber) => (
                 <Button
                   key={pageNumber}

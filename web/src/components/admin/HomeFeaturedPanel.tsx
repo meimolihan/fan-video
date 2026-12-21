@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { t } from '@/i18n'
 import { ArrowDown, ArrowUp, ImageOff, Plus, RefreshCw, Search, Sparkles, Trash2 } from 'lucide-react'
 import { AdminPanel } from '@/components/admin/AdminPrimitives'
 import { Button } from '@/components/design-system'
@@ -183,7 +184,8 @@ export default function HomeFeaturedPanel() {
           </span>
           <Button variant="ghost" size="sm" onClick={loadEntries} disabled={loading} aria-label="刷新精选列表">
             <RefreshCw size={15} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
-            刷新
+            
+            {t('common.refresh')}
           </Button>
         </>
       )}
@@ -208,7 +210,7 @@ export default function HomeFeaturedPanel() {
               const key = `movie:${media.id}`
               return (
                 <li key={key} className="flex items-center gap-3 rounded-[var(--nv-radius-control)] px-2 py-1.5 hover:bg-[var(--nv-bg-hover)]">
-                  <span className="shrink-0 rounded bg-[var(--nv-bg-hover)] px-1.5 py-0.5 text-xs text-[var(--nv-text-tertiary)]">视频</span>
+                  <span className="shrink-0 rounded bg-[var(--nv-bg-hover)] px-1.5 py-0.5 text-xs text-[var(--nv-text-tertiary)]">{t('media.movie')}</span>
                   <span className="min-w-0 flex-1 truncate text-sm text-[var(--nv-text-primary)]" title={media.title}>
                     {media.title}{media.year ? ` (${media.year})` : ''}
                   </span>
@@ -218,7 +220,7 @@ export default function HomeFeaturedPanel() {
                     disabled={addedIds.has(key)}
                     onClick={() => handleAdd('movie', media.id)}
                   >
-                    {addedIds.has(key) ? '已添加' : (<><Plus size={13} aria-hidden="true" /> 添加</>)}
+                    {addedIds.has(key) ? t('common.added') : (<><Plus size={13} aria-hidden="true" />  {t('common.add')}</>)}
                   </Button>
                 </li>
               )
@@ -227,7 +229,7 @@ export default function HomeFeaturedPanel() {
               const key = `series:${series.id}`
               return (
                 <li key={key} className="flex items-center gap-3 rounded-[var(--nv-radius-control)] px-2 py-1.5 hover:bg-[var(--nv-bg-hover)]">
-                  <span className="shrink-0 rounded bg-[var(--nv-bg-hover)] px-1.5 py-0.5 text-xs text-[var(--nv-text-tertiary)]">剧集</span>
+                  <span className="shrink-0 rounded bg-[var(--nv-bg-hover)] px-1.5 py-0.5 text-xs text-[var(--nv-text-tertiary)]">{t('media.episode')}</span>
                   <span className="min-w-0 flex-1 truncate text-sm text-[var(--nv-text-primary)]" title={series.title}>
                     {series.title}{series.year ? ` (${series.year})` : ''}
                   </span>
@@ -237,7 +239,7 @@ export default function HomeFeaturedPanel() {
                     disabled={addedIds.has(key)}
                     onClick={() => handleAdd('series', series.id)}
                   >
-                    {addedIds.has(key) ? '已添加' : (<><Plus size={13} aria-hidden="true" /> 添加</>)}
+                    {addedIds.has(key) ? t('common.added') : (<><Plus size={13} aria-hidden="true" />  {t('common.add')}</>)}
                   </Button>
                 </li>
               )
@@ -246,7 +248,7 @@ export default function HomeFeaturedPanel() {
               const key = `movie:${media.id}`
               return (
                 <li key={key} className="flex items-center gap-3 rounded-[var(--nv-radius-control)] px-2 py-1.5 hover:bg-[var(--nv-bg-hover)]">
-                  <span className="shrink-0 rounded bg-[var(--nv-bg-hover)] px-1.5 py-0.5 text-xs text-[var(--nv-text-tertiary)]">单集</span>
+                  <span className="shrink-0 rounded bg-[var(--nv-bg-hover)] px-1.5 py-0.5 text-xs text-[var(--nv-text-tertiary)]">{t('media.singleEpisode')}</span>
                   <span className="min-w-0 flex-1 truncate text-sm text-[var(--nv-text-primary)]">
                     <span title={media.title}>{media.title}</span>
                     {media.series?.title && <span className="ml-1 text-xs text-[var(--nv-text-tertiary)]">（{media.series.title}）</span>}
@@ -257,7 +259,7 @@ export default function HomeFeaturedPanel() {
                     disabled={addedIds.has(key)}
                     onClick={() => handleAdd('movie', media.id)}
                   >
-                    {addedIds.has(key) ? '已添加' : (<><Plus size={13} aria-hidden="true" /> 添加视频</>)}
+                    {addedIds.has(key) ? t('common.added') : (<><Plus size={13} aria-hidden="true" /> 添加视频</>)}
                   </Button>
                 </li>
               )
@@ -271,7 +273,7 @@ export default function HomeFeaturedPanel() {
 
       {/* 当前精选列表 */}
       {loading ? (
-        <p className="py-4 text-center text-sm text-[var(--nv-text-tertiary)]">加载中…</p>
+        <p className="py-4 text-center text-sm text-[var(--nv-text-tertiary)]">{t('common.loadingEllipsis')}</p>
       ) : entries.length === 0 ? (
         <p className="rounded-[var(--nv-radius-control)] border border-dashed border-[var(--nv-border)] px-4 py-6 text-center text-sm text-[var(--nv-text-tertiary)]">
           还没有手动精选条目，首页轮播当前由智能推荐驱动。搜索并添加至少 {MIN_ITEMS} 个条目即可接管。
@@ -312,7 +314,7 @@ export default function HomeFeaturedPanel() {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-[var(--nv-text-primary)]" title={entry.title}>{entry.title}</p>
                 <p className="mt-0.5 truncate text-xs text-[var(--nv-text-tertiary)]">
-                  {entry.item_type === 'series' ? '剧集' : entry.kind === 'episode' ? '单集' : '视频'}
+                  {entry.item_type === 'series' ? t('media.episode') : entry.kind === 'episode' ? t('media.singleEpisode') : t('media.movie')}
                   {entry.year ? ` · ${entry.year}` : ''}
                   {!entry.valid && ' · 引用已失效，展示时自动跳过'}
                 </p>

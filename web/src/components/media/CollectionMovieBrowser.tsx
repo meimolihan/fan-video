@@ -1,10 +1,11 @@
 import { useMemo } from 'react'
+import { t } from '@/i18n'
 import { Calendar, Clock, Film, Grid3X3, LayoutList, Play, Star } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { streamApi } from '@/api'
 import type { CollectionMediaItem } from '@/types'
 import { Button, Select, Tag } from '@/components/design-system'
-import { MediaArtwork, MediaGrid } from '@/ui'
+import { MediaArtwork, MediaGrid, NoArtworkPlaceholder } from '@/ui'
 import Pagination from '@/components/Pagination'
 import { usePagination } from '@/hooks/usePagination'
 
@@ -129,10 +130,7 @@ function MovieGridCard({ item, index }: { item: CollectionMediaItem; index: numb
         className="nv-media-card-poster"
         imageClassName="nv-media-card-image"
         fallback={(
-          <div className="flex flex-col items-center justify-center gap-2 text-[var(--nv-text-tertiary)]">
-            <Film size={24} aria-hidden="true" />
-            <span className="text-[10px]">暂无海报</span>
-          </div>
+          <NoArtworkPlaceholder icon="film" />
         )}
       >
         <Link to={`/media/${item.id}`} className="absolute inset-0 z-10 rounded-[inherit]" aria-label={`查看 ${item.title} 详情`} />
@@ -145,7 +143,7 @@ function MovieGridCard({ item, index }: { item: CollectionMediaItem; index: numb
             className="nv-media-card-play pointer-events-auto"
             onClick={() => navigate(`/play/${item.id}`)}
             aria-label={`播放 ${item.title}`}
-            title="立即播放"
+            title={t('home.playNow')}
           >
             <Play size={16} fill="currentColor" aria-hidden="true" />
           </Button>
@@ -208,7 +206,7 @@ function MovieListCard({ item, index }: { item: CollectionMediaItem; index: numb
           className="nv-collection-list-play shrink-0"
           onClick={() => navigate(`/play/${item.id}`)}
           aria-label={`播放 ${item.title}`}
-          title="立即播放"
+          title={t('home.playNow')}
         >
           <Play size={13} fill="currentColor" aria-hidden="true" />
         </Button>

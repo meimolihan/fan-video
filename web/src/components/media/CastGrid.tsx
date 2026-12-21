@@ -5,7 +5,7 @@ import type { MediaPerson } from '@/types'
 import { Button, EmptyState, Tag } from '@/components/design-system'
 import { PersonCard } from '@/ui'
 import { ChevronRight, ChevronUp, Users } from 'lucide-react'
-import { useTranslation } from '@/i18n'
+import {useTranslation} from '@/i18n'
 
 interface CastGridProps {
   persons: MediaPerson[]
@@ -116,7 +116,7 @@ export default function CastGrid({ persons, initialCount }: CastGridProps) {
             aria-expanded={expanded}
             onClick={() => setExpanded((value) => !value)}
           >
-            {expanded ? '收起' : '查看更多'}
+            {expanded ? t('mediaInfo.collapse') : t('common.viewMore')}
             {expanded ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
           </Button>
         )}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { t } from '@/i18n'
 import { libraryApi, storageApi } from '@/api'
 import type { AlistStatus, LocalStatus, S3Status, WebDAVConfig, WebDAVStatus } from '@/api/storage'
 import type { Library } from '@/types'
@@ -142,7 +143,7 @@ export default function StorageTab() {
       setToast({ ok: true, msg: 'WebDAV 配置已保存' })
       await loadAll()
     } catch (error) {
-      setToast({ ok: false, msg: formatErrMsg(error, '保存失败') })
+      setToast({ ok: false, msg: formatErrMsg(error, t('common.saveFailed')) })
     } finally {
       setSaving(false)
     }
@@ -174,7 +175,7 @@ export default function StorageTab() {
       setToast({ ok: true, msg: '已为媒体库注册 WebDAV 存储' })
       await loadAll()
     } catch (error) {
-      setToast({ ok: false, msg: formatErrMsg(error, '注册失败') })
+      setToast({ ok: false, msg: formatErrMsg(error, t('auth.registerFailed')) })
     } finally {
       setRegisteringLib(null)
     }
@@ -325,7 +326,7 @@ export default function StorageTab() {
 
             <FieldGroup title="鉴权" description="HTTP Basic 认证凭据">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <Field label="用户名">
+                <Field label={t('auth.username')}>
                   <Input
                     type="text"
                     value={config.username}
@@ -334,7 +335,7 @@ export default function StorageTab() {
                     autoComplete="username"
                   />
                 </Field>
-                <Field label="密码">
+                <Field label={t('auth.password')}>
                   <Input
                     type={showPassword ? 'text' : 'password'}
                     value={config.password}
@@ -433,9 +434,10 @@ export default function StorageTab() {
                     loading={testing}
                     icon={<Wifi size={16} />}
                   >
-                    测试连接
+                    
+                    {t('admin.tmdbTestConnection')}
                   </ActionButton>
-                  <ActionButton variant="icon" onClick={() => void loadAll()} icon={<RefreshCw size={16} />} aria-label="刷新" />
+                  <ActionButton variant="icon" onClick={() => void loadAll()} icon={<RefreshCw size={16} />} aria-label={t('common.refresh')} />
                 </>
               }
               primaryActions={

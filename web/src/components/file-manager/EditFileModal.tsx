@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { t } from '@/i18n'
 import { Edit3, Loader2, Save } from 'lucide-react'
 import type { Media } from '@/types'
 import { fileManagerApi } from '@/api'
@@ -23,13 +24,14 @@ import { formatErrMsg } from '@/utils/error'
 
 type EditForm = Record<string, unknown>
 
+// label 为 i18n key，渲染时通过 t() 解析
 const TEXT_FIELDS = [
-  { key: 'title', label: '标题', type: 'text' },
-  { key: 'orig_title', label: '原始标题', type: 'text' },
-  { key: 'year', label: '年份', type: 'number' },
-  { key: 'rating', label: '评分', type: 'number' },
-  { key: 'country', label: '国家/地区', type: 'text' },
-  { key: 'language', label: '语言', type: 'text' },
+  { key: 'title', label: 'common.title', type: 'text' },
+  { key: 'orig_title', label: 'common.originalTitle', type: 'text' },
+  { key: 'year', label: 'media.year', type: 'number' },
+  { key: 'rating', label: 'media.rating', type: 'number' },
+  { key: 'country', label: 'common.countryRegion', type: 'text' },
+  { key: 'language', label: 'nav.language', type: 'text' },
 ] as const
 
 export default function EditFileModal({ media, onClose, onSuccess }: EditFileModalProps) {
@@ -77,13 +79,13 @@ export default function EditFileModal({ media, onClose, onSuccess }: EditFileMod
       open
       onClose={onClose}
       size="md"
-      ariaLabel="编辑文件信息"
+      ariaLabel={t('common.editFileInfo')}
       panelClassName="max-w-2xl"
     >
       <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
         <ModalHeader
-          title="编辑文件信息"
-          description={`修改「${media.title || '未命名媒体'}」的展示元数据。保存后不会移动或重命名源文件。`}
+          title={t('common.editFileInfo')}
+          description={`修改「${media.title || t('common.untitledMedia')}」的展示元数据。保存后不会移动或重命名源文件。`}
           icon={<Edit3 size={18} aria-hidden="true" />}
           onClose={onClose}
         />
@@ -95,7 +97,7 @@ export default function EditFileModal({ media, onClose, onSuccess }: EditFileMod
                 key={field.key}
                 className="block space-y-1.5"
               >
-                <span className="text-sm font-medium text-[var(--nv-text-secondary)]">{field.label}</span>
+                <span className="text-sm font-medium text-[var(--nv-text-secondary)]">{t(field.label)}</span>
                 <Input
                   type={field.type}
                   value={editForm[field.key] ? String(editForm[field.key]) : ''}
@@ -107,22 +109,22 @@ export default function EditFileModal({ media, onClose, onSuccess }: EditFileMod
             ))}
 
             <label className="block space-y-1.5">
-              <span className="text-sm font-medium text-[var(--nv-text-secondary)]">媒体类型</span>
+              <span className="text-sm font-medium text-[var(--nv-text-secondary)]">{t('common.mediaType')}</span>
               <Select
                 value={String(editForm.media_type || 'movie')}
                 onChange={(event) => handleFieldChange('media_type', event.target.value)}
                 className="w-full"
                 disabled={saving}
               >
-                <option value="movie">视频</option>
-                <option value="episode">剧集</option>
+                <option value="movie">{t('media.movie')}</option>
+                <option value="episode">{t('media.episode')}</option>
               </Select>
             </label>
 
             <div className="hidden sm:block" aria-hidden="true" />
 
             <label className="block space-y-1.5 sm:col-span-2">
-              <span className="text-sm font-medium text-[var(--nv-text-secondary)]">简介</span>
+              <span className="text-sm font-medium text-[var(--nv-text-secondary)]">{t('media.overview')}</span>
               <Textarea
                 value={String(editForm.overview || '')}
                 onChange={(event) => handleFieldChange('overview', event.target.value)}
@@ -140,13 +142,14 @@ export default function EditFileModal({ media, onClose, onSuccess }: EditFileMod
 
         <ModalFooter>
           <Button type="button" variant="ghost" onClick={onClose} disabled={saving}>
-            取消
+            
+            {t('common.cancel')}
           </Button>
           <Button type="submit" variant="primary" loading={saving}>
             {saving
               ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
               : <Save size={15} aria-hidden="true" />}
-            {saving ? '保存中...' : '保存'}
+            {saving ? t('admin.saving') : t('common.save')}
           </Button>
         </ModalFooter>
       </form>

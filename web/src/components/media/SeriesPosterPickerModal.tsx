@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { t } from '@/i18n'
 import { Check, Image } from 'lucide-react'
 import type { Media } from '@/types'
 import { streamApi } from '@/api'
@@ -102,7 +103,7 @@ export default function SeriesPosterPickerModal({
         )}
       </ModalBody>
       <ModalFooter>
-        <Button type="button" variant="secondary" onClick={onClose} disabled={loading}>取消</Button>
+        <Button type="button" variant="secondary" onClick={onClose} disabled={loading}>{t('common.cancel')}</Button>
         <Button type="button" variant="primary" onClick={handleConfirm} disabled={!selectedId} loading={loading}>
           确认更换
         </Button>

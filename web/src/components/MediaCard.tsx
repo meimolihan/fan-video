@@ -1,11 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { Film, Play, Star, Tv } from 'lucide-react'
+import { t } from '@/i18n'
+import { Play, Star, Tv } from 'lucide-react'
 import { streamApi } from '@/api'
 import type { Media, Series } from '@/types'
 import clsx from 'clsx'
 import { usePosterVersion } from '@/stores/mediaRefresh'
 import { Button, Tag } from '@/components/design-system'
-import { MediaArtwork, type MediaArtworkRatio } from '@/ui'
+import { MediaArtwork, NoArtworkPlaceholder, type MediaArtworkRatio } from '@/ui'
 
 export type MediaCardVariant = 'poster' | 'landscape' | 'compact' | 'recommendation'
 
@@ -84,10 +85,7 @@ export default function MediaCard({
         className="nv-media-card-poster"
         imageClassName="nv-media-card-image"
         fallback={(
-          <div className="flex flex-col items-center justify-center gap-2 text-[var(--nv-text-tertiary)]">
-            {isSeriesCard ? <Tv size={24} aria-hidden="true" /> : <Film size={24} aria-hidden="true" />}
-            <span className="text-[10px]">暂无海报</span>
-          </div>
+          <NoArtworkPlaceholder icon={isSeriesCard ? 'tv' : 'film'} />
         )}
       >
         <Link
@@ -104,7 +102,7 @@ export default function MediaCard({
             className="nv-media-card-play pointer-events-auto"
             onClick={() => navigate(playTo)}
             aria-label={!isSeriesCard ? `播放 ${title}` : `查看系列 ${title}`}
-            title={!isSeriesCard ? '立即播放' : '查看系列'}
+            title={!isSeriesCard ? t('home.playNow') : t('media.viewSeries')}
           >
             {!isSeriesCard
               ? <Play size={16} fill="currentColor" aria-hidden="true" />

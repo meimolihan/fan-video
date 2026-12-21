@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { t } from '@/i18n'
 import { subtitleApi, subtitleSearchApi } from '@/api'
 import type { SubtitleDownloadResult, SubtitleSearchResult } from '@/types'
 import { Search, Download, Loader2, Subtitles, Globe, X, Database, Languages } from 'lucide-react'
@@ -23,8 +24,8 @@ type OnlineSubtitleResult = SubtitleSearchResult & {
 
 const languageName = (code: string) => {
   switch (code.toLowerCase()) {
-    case 'zh-cn': return '简中'
-    case 'zh-tw': return '繁中'
+    case 'zh-cn': return t('subtitle.simplifiedShort')
+    case 'zh-tw': return t('subtitle.traditionalShort')
     case 'en': return 'English'
     case 'ja': return '日本語'
     case 'ko': return '한국어'
@@ -70,7 +71,7 @@ async function activateDownloadedSubtitle(result: SubtitleDownloadResult) {
   const blobURL = URL.createObjectURL(new Blob([vttText], { type: 'text/vtt' }))
   const track = document.createElement('track')
   track.kind = 'subtitles'
-  track.label = result.language ? languageName(result.language) : '在线字幕'
+  track.label = result.language ? languageName(result.language) : t('subtitle.online')
   track.srclang = result.language || 'und'
   track.src = blobURL
 
@@ -148,8 +149,8 @@ export default function SubtitleSearchPanel({
       }
     } catch (err) {
       setResults([])
-      const errorText = extractErrMsg(err) || '搜索失败'
-      setMessage({ type: 'error', text: errorText.includes('暂时不可用') ? errorText : `字幕搜索失败：${errorText}` })
+      const errorText = extractErrMsg(err) || t('subtitle.searchFailed')
+      setMessage({ type: 'error', text: errorText.includes(t('subtitle.tempUnavailable')) ? errorText : `字幕搜索失败：${errorText}` })
     } finally {
       setSearching(false)
     }
@@ -177,7 +178,7 @@ export default function SubtitleSearchPanel({
       setMessage({ type: 'success', text: `${sub.language_name || sub.language} 字幕已保存并加载` })
       window.setTimeout(onClose, 650)
     } catch (err) {
-      setMessage({ type: 'error', text: formatErrMsg(err, '下载失败') })
+      setMessage({ type: 'error', text: formatErrMsg(err, t('subtitle.downloadFailed')) })
     } finally {
       setDownloading(null)
     }
@@ -200,7 +201,7 @@ export default function SubtitleSearchPanel({
             <div className="min-w-0">
               <h3 className="font-display text-base font-semibold tracking-tight text-[var(--nv-player-text-primary)]">在线字幕搜索</h3>
               <p className="mt-0.5 truncate text-[11px] text-[var(--nv-player-text-tertiary)]">
-                SubtitleCat · {title || '当前视频'}{year ? ` · ${year}` : ''}
+                SubtitleCat · {title || t('subtitle.currentVideo')}{year ? ` · ${year}` : ''}
               </p>
             </div>
           </div>
@@ -208,7 +209,7 @@ export default function SubtitleSearchPanel({
             type="button"
             onClick={onClose}
             className="flex h-8 w-8 items-center justify-center rounded-[var(--nv-player-radius-control)] text-[var(--nv-player-text-tertiary)] transition-colors hover:bg-[var(--nv-player-surface-hover)] hover:text-[var(--nv-player-text-primary)]"
-            title="关闭"
+            title={t('common.close')}
             aria-label="关闭在线字幕搜索"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -244,7 +245,7 @@ export default function SubtitleSearchPanel({
                     inputRef.current?.focus()
                   }}
                   className="absolute right-3 flex h-6 w-6 items-center justify-center rounded-[var(--nv-radius-sm)] text-[var(--nv-player-text-faint)] transition-colors hover:bg-[var(--nv-player-surface-hover)] hover:text-[var(--nv-player-text-secondary)]"
-                  title="清空"
+                  title={t('history.clear')}
                   aria-label="清空搜索标题"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -258,7 +259,7 @@ export default function SubtitleSearchPanel({
               className="flex h-11 shrink-0 items-center gap-2 rounded-[var(--nv-player-radius-control)] border border-[var(--nv-player-accent-border)] bg-[var(--nv-player-accent-soft)] px-4 text-xs font-medium text-[var(--nv-player-accent)] transition-[background-color,border-color] hover:bg-[var(--nv-player-accent-soft-hover)] hover:border-[var(--nv-player-border-hover)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {searching ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Search className="h-4 w-4" aria-hidden="true" />}
-              {searching ? '搜索中...' : '搜索'}
+              {searching ? t('mediaDetail.searching') : t('common.search')}
             </button>
           </div>
           <p className="mt-2 text-[10px] leading-relaxed text-[var(--nv-player-text-faint)]">
@@ -327,8 +328,8 @@ export default function SubtitleSearchPanel({
                       {sub.language_name || languageName(sub.language)}
                     </span>
                     {sub.file_size && <span>{sub.file_size}</span>}
-                    {typeof sub.match_score === 'number' && sub.match_score > 0 && <span>匹配度 {sub.match_score}%</span>}
-                    {sub.download_count > 0 && <span>{sub.download_count} 下载</span>}
+                    {typeof sub.match_score === 'number' && sub.match_score > 0 && <span>{t('subtitle.matchRate')} {sub.match_score}%</span>}
+                    {sub.download_count > 0 && <span>{sub.download_count}  {t('common.download')}</span>}
                     <span className="uppercase text-[var(--nv-player-text-faint)]">{sub.format}</span>
                     {available.length > 0 && (
                       <span className="inline-flex items-center gap-1">

@@ -19,6 +19,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { t } from '@/i18n'
 import clsx from 'clsx'
 import { Play, Pause, Volume2, VolumeX, Maximize, Minimize, SkipBack, SkipForward, Gauge, Cpu } from 'lucide-react'
 import WebCodecsPlayer, { type WebCodecsPlayerHandle } from './WebCodecsPlayer'
@@ -287,7 +288,8 @@ export default function WebCodecsPlayerShell({
               onClick={() => setNextCountdown(null)}
               className="rounded-[var(--nv-player-radius-control)] px-3 py-2 text-xs text-[var(--nv-player-text-secondary)] transition-colors hover:bg-[var(--nv-player-surface-hover)] hover:text-[var(--nv-player-text-primary)]"
             >
-              取消
+              
+              {t('common.cancel')}
             </button>
           </div>
         </div>
@@ -304,7 +306,7 @@ export default function WebCodecsPlayerShell({
                 type="button"
                 onClick={onBack}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--nv-player-border)] bg-[var(--nv-player-surface-soft)] text-[var(--nv-player-text-primary)] shadow-[var(--nv-shadow-card)] backdrop-blur-md transition-[background-color,border-color,transform] hover:border-[var(--nv-player-border-hover)] hover:bg-[var(--nv-player-surface-hover)] active:scale-[0.98]"
-                aria-label="返回"
+                aria-label={t('common.back')}
               >
                 <SkipBack size={18} aria-hidden="true" />
               </button>
@@ -345,7 +347,7 @@ export default function WebCodecsPlayerShell({
           </div>
 
           <div className="flex items-center gap-1 text-[var(--nv-player-text-primary)] sm:gap-2">
-            <button type="button" onClick={togglePlay} className={CONTROL_CLASS} aria-label={isPlaying ? '暂停' : '播放'}>
+            <button type="button" onClick={togglePlay} className={CONTROL_CLASS} aria-label={isPlaying ? t('player.pause') : t('media.play')}>
               {isPlaying ? <Pause size={22} aria-hidden="true" /> : <Play size={22} aria-hidden="true" />}
             </button>
             <button type="button" onClick={() => seek(-10)} className={CONTROL_CLASS} aria-label="后退 10 秒">
@@ -396,7 +398,7 @@ export default function WebCodecsPlayerShell({
             </div>
 
             <div className="hidden items-center gap-2 sm:flex">
-              <button type="button" onClick={toggleMute} className={CONTROL_CLASS} aria-label={muted ? '取消静音' : '静音'}>
+              <button type="button" onClick={toggleMute} className={CONTROL_CLASS} aria-label={muted ? t('player.unmute') : t('player.mute')}>
                 {muted || volume === 0 ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
               </button>
               <input
@@ -410,11 +412,11 @@ export default function WebCodecsPlayerShell({
                 style={{
                   background: `linear-gradient(to right, var(--nv-player-accent) ${(muted ? 0 : volume) * 100}%, color-mix(in srgb, var(--nv-player-text-primary) 16%, transparent) ${(muted ? 0 : volume) * 100}%)`,
                 }}
-                aria-label="音量"
+                aria-label={t('player.volume')}
               />
             </div>
 
-            <button type="button" onClick={toggleFullscreen} className={CONTROL_CLASS} aria-label={isFullscreen ? '退出全屏' : '进入全屏'}>
+            <button type="button" onClick={toggleFullscreen} className={CONTROL_CLASS} aria-label={isFullscreen ? t('player.exitFullscreen') : '进入全屏'}>
               {isFullscreen ? <Minimize size={18} aria-hidden="true" /> : <Maximize size={18} aria-hidden="true" />}
             </button>
           </div>

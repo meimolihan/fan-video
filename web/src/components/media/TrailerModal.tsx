@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import { t } from '@/i18n'
 import { Film } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { modalContentVariants } from '@/lib/motion'
@@ -34,7 +35,7 @@ export default function TrailerModal({ trailerUrl, onClose }: TrailerModalProps)
       panelClassName="nv-trailer-modal"
     >
       <ModalHeader
-        title="预告片"
+        title={t('media.trailer')}
         description="YouTube Trailer"
         icon={<Film size={18} aria-hidden="true" />}
         onClose={onClose}
@@ -52,7 +53,7 @@ export default function TrailerModal({ trailerUrl, onClose }: TrailerModalProps)
           <iframe
             className="absolute inset-0 h-full w-full"
             src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`}
-            title="预告片"
+            title={t('media.trailer')}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
             style={{ border: 'none' }}

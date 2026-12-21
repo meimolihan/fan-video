@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { t } from '@/i18n'
 import { Link } from 'react-router-dom'
 import { Check, ChevronLeft, ChevronRight, Clock, GalleryHorizontal, LayoutList, Play } from 'lucide-react'
 import type { Media, SeasonInfo, WatchHistory } from '@/types'
@@ -50,7 +51,7 @@ export default function SeriesEpisodeBrowser({ seasons, seriesTitle, historyMap,
   }).length, [allEpisodes, historyMap])
 
   if (allEpisodes.length === 0) {
-    return <EmptyState title="暂无内容" description="当前系列还没有可展示的视频。" className="min-h-52" />
+    return <EmptyState title={t('common.noContent')} description="当前系列还没有可展示的视频。" className="min-h-52" />
   }
 
   return (
@@ -58,8 +59,8 @@ export default function SeriesEpisodeBrowser({ seasons, seriesTitle, historyMap,
       <div className="nv-series-episode-toolbar flex flex-col gap-3 border-b border-[var(--nv-border-subtle)] pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <Tag>共 <span className="text-[var(--nv-status-warning)] font-bold">{allEpisodes.length}</span> 个视频</Tag>
-          {watchedCount > 0 && <Tag tone="success">已看 {watchedCount}/{allEpisodes.length}</Tag>}
-          {inProgressCount > 0 && <Tag tone="brand">进行中 {inProgressCount}</Tag>}
+          {watchedCount > 0 && <Tag tone="success">{t('common.watched')} {watchedCount}/{allEpisodes.length}</Tag>}
+          {inProgressCount > 0 && <Tag tone="brand">{t('common.inProgress')} {inProgressCount}</Tag>}
         </div>
 
         <div className="flex items-center gap-1 rounded-[var(--nv-radius-control)] border border-[var(--nv-border-subtle)] bg-[var(--nv-bg-surface-soft)] p-1">
@@ -117,7 +118,7 @@ function EpisodeSlider({
   const scrollBy = (left: number) => sliderRef.current?.scrollBy({ left, behavior: 'smooth' })
 
   if (episodes.length === 0) {
-    return <EmptyState title="暂无内容" description="当前没有可展示的视频。" className="min-h-44" />
+    return <EmptyState title={t('common.noContent')} description="当前没有可展示的视频。" className="min-h-44" />
   }
 
   return (
@@ -164,7 +165,7 @@ function EpisodeListCard({
           <h3 className={`min-w-0 flex-1 truncate text-sm font-medium ${status.watched ? 'text-[var(--nv-text-tertiary)]' : 'text-[var(--nv-text-primary)]'}`}>
             {episodeTitle(episode, seriesTitle)}
           </h3>
-          {status.watched && <Tag tone="success">已看</Tag>}
+          {status.watched && <Tag tone="success">{t('common.watched')}</Tag>}
         </div>
 
         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-[var(--nv-text-tertiary)]">
@@ -207,7 +208,7 @@ function EpisodeSlideCard({
           {episodeTitle(episode, seriesTitle)}
         </h3>
         <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-[var(--nv-text-tertiary)]">
-          {status.watched ? <Tag tone="success">已看</Tag> : status.progress > 0 ? <span className="text-[var(--nv-action-primary)]">{status.progress}%</span> : null}
+          {status.watched ? <Tag tone="success">{t('common.watched')}</Tag> : status.progress > 0 ? <span className="text-[var(--nv-action-primary)]">{status.progress}%</span> : null}
           {episode.resolution && <Tag tone="quality">{episode.resolution}</Tag>}
           {episode.duration > 0 && <span>{formatDuration(episode.duration)}</span>}
         </div>

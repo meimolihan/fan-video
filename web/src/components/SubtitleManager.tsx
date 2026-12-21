@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { t } from '@/i18n'
 import { subtitleApi } from '@/api'
 import { formatErrMsg } from '@/utils/error'
 import { useWebSocket, WS_EVENTS } from '@/hooks/useWebSocket'
@@ -127,7 +128,7 @@ export default function SubtitleManager({ mediaId, mediaTitle, onClose }: Subtit
       chi: '中文', zho: '中文', chs: '简体中文', cht: '繁体中文',
       eng: '英语', jpn: '日语', kor: '韩语', fra: '法语', deu: '德语',
       spa: '西班牙语', ita: '意大利语', por: '葡萄牙语', rus: '俄语',
-      ara: '阿拉伯语', tha: '泰语', vie: '越南语', und: '未知', '': '未知',
+      ara: '阿拉伯语', tha: '泰语', vie: '越南语', und: t('castGrid.unknown'), '': t('castGrid.unknown'),
     }
     return map[language] || language
   }
@@ -141,9 +142,9 @@ export default function SubtitleManager({ mediaId, mediaTitle, onClose }: Subtit
   }
 
   return (
-    <Modal onClose={onClose} size="lg" ariaLabel="字幕管理" closeOnBackdrop={!extracting}>
+    <Modal onClose={onClose} size="lg" ariaLabel={t('subtitle.manage')} closeOnBackdrop={!extracting}>
       <ModalHeader
-        title="字幕管理"
+        title={t('subtitle.manage')}
         description={mediaTitle || '查看内嵌与外挂字幕，并批量提取文本字幕'}
         icon={<Captions size={18} aria-hidden="true" />}
         onClose={onClose}
@@ -157,7 +158,7 @@ export default function SubtitleManager({ mediaId, mediaTitle, onClose }: Subtit
             icon={<Captions size={24} />}
             title="字幕信息加载失败"
             description={error}
-            action={<Button type="button" variant="secondary" onClick={loadSubtitleInfo}>重试</Button>}
+            action={<Button type="button" variant="secondary" onClick={loadSubtitleInfo}>{t('common.retry')}</Button>}
           />
         ) : (
           <>
@@ -169,7 +170,7 @@ export default function SubtitleManager({ mediaId, mediaTitle, onClose }: Subtit
                 </div>
                 {textTracks.length > 0 && (
                   <Button type="button" variant="ghost" size="sm" onClick={toggleSelectAll}>
-                    {selectedTracks.size === textTracks.length ? '取消全选' : '全选'}
+                    {selectedTracks.size === textTracks.length ? t('common.deselectAll') : t('common.selectAll')}
                   </Button>
                 )}
               </div>
@@ -193,10 +194,10 @@ export default function SubtitleManager({ mediaId, mediaTitle, onClose }: Subtit
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-medium text-[var(--nv-text-primary)]">轨道 #{track.index}</span>
+                            <span className="text-sm font-medium text-[var(--nv-text-primary)]">{t('subtitle.trackNum')}{track.index}</span>
                             <Tag tone="brand">{getCodecLabel(track.codec)}</Tag>
-                            {track.default && <Tag tone="success">默认</Tag>}
-                            {track.forced && <Tag tone="warning">强制</Tag>}
+                            {track.default && <Tag tone="success">{t('subtitle.defaultTrack')}</Tag>}
+                            {track.forced && <Tag tone="warning">{t('subtitle.forced')}</Tag>}
                           </div>
                           <div className="mt-1 truncate text-xs text-[var(--nv-text-tertiary)]">
                             {getLanguageLabel(track.language)}{track.title && ` · ${track.title}`}
@@ -221,7 +222,7 @@ export default function SubtitleManager({ mediaId, mediaTitle, onClose }: Subtit
                       <ImageIcon size={17} className="shrink-0 text-[var(--nv-text-tertiary)]" aria-hidden="true" />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm text-[var(--nv-text-secondary)]">轨道 #{track.index}</span>
+                          <span className="text-sm text-[var(--nv-text-secondary)]">{t('subtitle.trackNum')}{track.index}</span>
                           <Tag tone="warning">{getCodecLabel(track.codec)}</Tag>
                         </div>
                         <div className="mt-1 text-xs text-[var(--nv-text-tertiary)]">{getLanguageLabel(track.language)} · 图形字幕</div>
@@ -234,7 +235,7 @@ export default function SubtitleManager({ mediaId, mediaTitle, onClose }: Subtit
 
             <section className="space-y-3">
               <div>
-                <h3 className="text-sm font-semibold text-[var(--nv-text-primary)]">外挂字幕</h3>
+                <h3 className="text-sm font-semibold text-[var(--nv-text-primary)]">{t('subtitle.external')}</h3>
                 <p className="mt-1 text-xs text-[var(--nv-text-tertiary)]">媒体文件旁检测到的独立字幕文件</p>
               </div>
               {externalSubs.length === 0 ? (
@@ -263,7 +264,7 @@ export default function SubtitleManager({ mediaId, mediaTitle, onClose }: Subtit
 
                 <div className="flex flex-wrap items-center gap-4">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-[var(--nv-text-secondary)]">输出格式</span>
+                    <span className="text-xs text-[var(--nv-text-secondary)]">{t('subtitle.outputFormat')}</span>
                     <div className="flex rounded-[var(--nv-radius-control)] border border-[var(--nv-border-default)] bg-[var(--nv-bg-surface-soft)] p-1">
                       {(['srt', 'vtt'] as const).map((format) => (
                         <button
@@ -294,7 +295,7 @@ export default function SubtitleManager({ mediaId, mediaTitle, onClose }: Subtit
                 >
                   {extracting ? <Loader2 size={15} className="animate-spin" /> : <Zap size={15} />}
                   {extracting
-                    ? '提取中...'
+                    ? t('common.extracting')
                     : selectedTracks.size > 0
                       ? `提取选中的 ${selectedTracks.size} 个轨道`
                       : `提取全部 ${textTracks.length} 个轨道`}
@@ -319,13 +320,13 @@ export default function SubtitleManager({ mediaId, mediaTitle, onClose }: Subtit
 
             {extractResults.length > 0 && (
               <section className="space-y-3">
-                <h3 className="text-sm font-semibold text-[var(--nv-text-primary)]">提取结果</h3>
+                <h3 className="text-sm font-semibold text-[var(--nv-text-primary)]">{t('subtitle.extractResult')}</h3>
                 <div className="space-y-2">
                   {extractResults.map((result, index) => (
                     <Surface key={`${result.track_index}-${index}`} className="flex items-center gap-3 p-4">
-                      <Tag tone={result.error ? 'danger' : 'success'}>{result.error ? '失败' : '完成'}</Tag>
+                      <Tag tone={result.error ? 'danger' : 'success'}>{result.error ? t('common.failed') : t('common.done')}</Tag>
                       <div className="min-w-0 flex-1">
-                        <div className="text-sm text-[var(--nv-text-primary)]">轨道 #{result.track_index}</div>
+                        <div className="text-sm text-[var(--nv-text-primary)]">{t('subtitle.trackNum')}{result.track_index}</div>
                         <div className="mt-1 text-xs text-[var(--nv-text-tertiary)]">
                           {getLanguageLabel(result.language)} · {getCodecLabel(result.codec)}
                         </div>
@@ -357,9 +358,9 @@ export default function SubtitleManager({ mediaId, mediaTitle, onClose }: Subtit
         </div>
         <div className="flex gap-2">
           <Button type="button" variant="secondary" onClick={loadSubtitleInfo} disabled={loading || extracting}>
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} aria-hidden="true" /> 刷新
+            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} aria-hidden="true" />  {t('common.refresh')}
           </Button>
-          <Button type="button" variant="secondary" onClick={onClose}>关闭</Button>
+          <Button type="button" variant="secondary" onClick={onClose}>{t('common.close')}</Button>
         </div>
       </ModalFooter>
     </Modal>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react'
+import { t } from '@/i18n'
 import type { Library, User } from '@/types'
 import { adminApi, libraryApi } from '@/api'
 import { useToast } from '@/components/Toast'
@@ -93,9 +94,9 @@ export default function UsersTab({ users, setUsers }: UsersTabProps) {
 
   const handleDeleteUser = async (id: string) => {
     const ok = await dialog.confirm({
-      title: '删除用户',
+      title: t('common.deleteUser'),
       message: '确定删除此用户？',
-      confirmText: '删除',
+      confirmText: t('common.delete'),
       variant: 'danger',
     })
     if (!ok) return
@@ -110,7 +111,7 @@ export default function UsersTab({ users, setUsers }: UsersTabProps) {
 
   const handleToggleDisabled = async (user: User) => {
     const next = !user.disabled
-    const actionText = next ? '禁用' : '启用'
+    const actionText = next ? t('common.disable') : t('common.enable')
     const ok = await dialog.confirm({
       title: `${actionText}用户`,
       message: `确定${actionText} ${user.username}？${next ? '该用户将无法登录。' : ''}`,
@@ -150,7 +151,7 @@ export default function UsersTab({ users, setUsers }: UsersTabProps) {
       setShowCreateModal(false)
       setNewUser({ username: '', password: '', role: 'user', nickname: '', email: '' })
     } catch (err) {
-      toast.error(formatErrMsg(err, '创建失败'))
+      toast.error(formatErrMsg(err, t('family.createFailed')))
     } finally {
       setCreatingUser(false)
     }
@@ -209,7 +210,7 @@ export default function UsersTab({ users, setUsers }: UsersTabProps) {
 
   const handleResetPassword = async () => {
     if (!resetPwdUser || resetPwdValue.length < 6) {
-      toast.error('新密码至少6位')
+      toast.error(t('profile.passwordMinLength'))
       return
     }
     setResettingPwd(true)
@@ -239,7 +240,7 @@ export default function UsersTab({ users, setUsers }: UsersTabProps) {
     const date = new Date(user.last_login_at)
     const diff = Date.now() - date.getTime()
     const minutes = Math.floor(diff / 60000)
-    if (minutes < 1) return '刚刚'
+    if (minutes < 1) return t('history.justNow')
     if (minutes < 60) return `${minutes} 分钟前`
     if (minutes < 60 * 24) return `${Math.floor(minutes / 60)} 小时前`
     if (minutes < 60 * 24 * 30) return `${Math.floor(minutes / 60 / 24)} 天前`
@@ -249,7 +250,7 @@ export default function UsersTab({ users, setUsers }: UsersTabProps) {
   return (
     <div className="space-y-5">
       <AdminPanel
-        title="用户管理"
+        title={t('admin.users')}
         description="创建账号、管理访问权限与登录状态。管理员账号不会显示禁用或删除操作。"
         icon={<Users size={18} />}
         actions={(
@@ -296,12 +297,12 @@ export default function UsersTab({ users, setUsers }: UsersTabProps) {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-medium text-[var(--nv-text-primary)]">{user.username}</span>
                         {user.nickname && <span className="text-xs text-[var(--nv-text-tertiary)]">{user.nickname}</span>}
-                        <Tag tone={user.role === 'admin' ? 'brand' : 'neutral'}>{user.role === 'admin' ? '管理员' : '普通用户'}</Tag>
+                        <Tag tone={user.role === 'admin' ? 'brand' : 'neutral'}>{user.role === 'admin' ? t('user.admin') : t('profile.roleUser')}</Tag>
                         {user.disabled && <Tag tone="danger">已禁用</Tag>}
                         {user.must_change_pwd && <Tag tone="warning">需改密</Tag>}
                       </div>
                       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--nv-text-tertiary)]">
-                        <span>注册 {new Date(user.created_at).toLocaleDateString('zh-CN')}</span>
+                        <span>{t('auth.register')} {new Date(user.created_at).toLocaleDateString('zh-CN')}</span>
                         <span>最近登录 {formatLastLogin(user)}</span>
                         {user.last_login_ip && <span title="最近登录 IP">IP {user.last_login_ip}</span>}
                         {user.email && <span className="truncate">{user.email}</span>}
@@ -331,12 +332,13 @@ export default function UsersTab({ users, setUsers }: UsersTabProps) {
                       }}
                     >
                       <KeyRound size={14} />
-                      密码
+                      
+                      {t('auth.password')}
                     </Button>
                     {user.role !== 'admin' && (
                       <Button size="sm" variant="ghost" onClick={() => handleToggleDisabled(user)}>
                         {user.disabled ? <RotateCcw size={14} /> : <Ban size={14} />}
-                        {user.disabled ? '启用' : '禁用'}
+                        {user.disabled ? t('common.enable') : t('common.disable')}
                       </Button>
                     )}
                     {user.role !== 'admin' && (
@@ -345,7 +347,7 @@ export default function UsersTab({ users, setUsers }: UsersTabProps) {
                         variant="danger"
                         iconOnly
                         aria-label={`删除用户 ${user.username}`}
-                        title="删除用户"
+                        title={t('common.deleteUser')}
                         onClick={() => handleDeleteUser(user.id)}
                       >
                         <Trash2 size={15} />
@@ -435,10 +437,10 @@ export default function UsersTab({ users, setUsers }: UsersTabProps) {
                         </div>
 
                         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--nv-border-subtle)] pt-4">
-                          <Button variant="ghost" onClick={closePermEditor} disabled={savingPerm}>取消</Button>
+                          <Button variant="ghost" onClick={closePermEditor} disabled={savingPerm}>{t('common.cancel')}</Button>
                           <Button variant="primary" loading={savingPerm} onClick={() => void savePerm()} disabled={loadingPerm}>
                             {!savingPerm && <Check size={14} />}
-                            {savingPerm ? '保存中...' : '保存权限'}
+                            {savingPerm ? t('admin.saving') : '保存权限'}
                           </Button>
                         </div>
                       </div>
@@ -456,9 +458,9 @@ export default function UsersTab({ users, setUsers }: UsersTabProps) {
         <span>管理员可直接创建账号，默认要求首次登录强制改密；也可让用户通过邀请码自行注册。禁用账号会立即吊销该用户持有的登录凭证。</span>
       </Surface>
 
-      <Modal open={showCreateModal} onClose={() => setShowCreateModal(false)} size="sm" ariaLabel="创建新用户">
+      <Modal open={showCreateModal} onClose={() => setShowCreateModal(false)} size="sm" ariaLabel={t('common.createUser')}>
         <ModalHeader
-          title="创建新用户"
+          title={t('common.createUser')}
           description="创建账号后可继续配置媒体库访问和内容限制。"
           icon={<UserPlus size={18} />}
           onClose={() => setShowCreateModal(false)}
@@ -486,15 +488,15 @@ export default function UsersTab({ users, setUsers }: UsersTabProps) {
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[var(--nv-text-secondary)]">角色</label>
+            <label className="mb-1.5 block text-xs font-medium text-[var(--nv-text-secondary)]">{t('profile.role')}</label>
             <Select
               value={newUser.role}
               onChange={(event) => setNewUser({ ...newUser, role: event.target.value as 'user' | 'admin' })}
               className="w-full"
               disabled={creatingUser}
             >
-              <option value="user">普通用户</option>
-              <option value="admin">管理员</option>
+              <option value="user">{t('profile.roleUser')}</option>
+              <option value="admin">{t('user.admin')}</option>
             </Select>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -509,10 +511,10 @@ export default function UsersTab({ users, setUsers }: UsersTabProps) {
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button variant="ghost" onClick={() => setShowCreateModal(false)} disabled={creatingUser}>取消</Button>
+          <Button variant="ghost" onClick={() => setShowCreateModal(false)} disabled={creatingUser}>{t('common.cancel')}</Button>
           <Button variant="primary" loading={creatingUser} onClick={() => void handleCreateUser()}>
             {!creatingUser && <Check size={14} />}
-            {creatingUser ? '创建中...' : '创建'}
+            {creatingUser ? t('common.creating') : t('playlists.createBtn')}
           </Button>
         </ModalFooter>
       </Modal>
@@ -526,7 +528,7 @@ export default function UsersTab({ users, setUsers }: UsersTabProps) {
         />
         <ModalBody className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[var(--nv-text-secondary)]">新密码</label>
+            <label className="mb-1.5 block text-xs font-medium text-[var(--nv-text-secondary)]">{t('profile.newPassword')}</label>
             <Input
               type="password"
               value={resetPwdValue}
@@ -550,7 +552,7 @@ export default function UsersTab({ users, setUsers }: UsersTabProps) {
           </label>
         </ModalBody>
         <ModalFooter>
-          <Button variant="ghost" onClick={() => setResetPwdUser(null)} disabled={resettingPwd}>取消</Button>
+          <Button variant="ghost" onClick={() => setResetPwdUser(null)} disabled={resettingPwd}>{t('common.cancel')}</Button>
           <Button
             variant="primary"
             loading={resettingPwd}

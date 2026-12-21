@@ -1,4 +1,5 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
+import { t } from '@/i18n'
 import { AlertTriangle, Loader2, RefreshCw, Users } from 'lucide-react'
 import { adminApi } from '@/api'
 import type { User } from '@/types'
@@ -42,7 +43,7 @@ export default function UsersTab({ users, setUsers }: UsersTabProps) {
 
   if (!confirmed && loading && users.length === 0) {
     return (
-      <AdminPanel title="用户管理" description="正在读取真实用户列表与账号状态。" icon={<Users size={18} />}>
+      <AdminPanel title={t('admin.users')} description="正在读取真实用户列表与账号状态。" icon={<Users size={18} />}>
         <div className="flex min-h-44 items-center justify-center gap-3 text-sm text-[var(--nv-text-tertiary)]">
           <Loader2 size={22} className="animate-spin text-[var(--nv-action-primary)]" />
           正在读取用户列表...
@@ -85,7 +86,8 @@ export default function UsersTab({ users, setUsers }: UsersTabProps) {
           </div>
           <Button variant="ghost" size="sm" onClick={() => setRetryKey((value) => value + 1)} disabled={loading}>
             <RefreshCw size={13} className={loading ? 'animate-spin' : undefined} />
-            重试
+            
+            {t('common.retry')}
           </Button>
         </Surface>
       )}

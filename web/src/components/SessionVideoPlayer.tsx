@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
+import { t } from '@/i18n'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 import VideoPlayer from './VideoPlayer'
 import { usePlaybackSessionSource } from '@/hooks/usePlaybackSessionSource'
@@ -264,7 +265,7 @@ export default function SessionVideoPlayer({
           <AlertTriangle className="text-[var(--nv-player-danger)]" size={32} aria-hidden="true" />
           <p className="text-base font-medium">转码播放启动失败</p>
           <p className="max-w-xl text-sm text-[var(--nv-player-text-tertiary)]">{playback.error}</p>
-          {onBack && <button type="button" onClick={handleBack} className="mt-2 rounded-[var(--nv-player-radius-control)] border border-[var(--nv-player-border)] bg-[var(--nv-player-surface-soft)] px-4 py-2 text-sm transition-colors hover:bg-[var(--nv-player-surface-hover)]">返回</button>}
+          {onBack && <button type="button" onClick={handleBack} className="mt-2 rounded-[var(--nv-player-radius-control)] border border-[var(--nv-player-border)] bg-[var(--nv-player-surface-soft)] px-4 py-2 text-sm transition-colors hover:bg-[var(--nv-player-surface-hover)]">{t('common.back')}</button>}
         </div>
       )
     }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { t } from '@/i18n'
 import {
   CheckCircle2,
   FilePlus2,
@@ -558,11 +559,11 @@ export default function HighlightsGeneratePanel() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold text-[var(--nv-text-primary)]">生成进度</h3>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-[var(--nv-text-secondary)]">
-                      <span className="whitespace-nowrap">待处理 <b className="text-[var(--nv-text-primary)]">{localRemaining}</b></span>
-                      <span className="whitespace-nowrap">已生成 <b className="text-[var(--nv-status-success)]">{localStatus?.processed || 0}</b></span>
-                      {(localStatus?.already || 0) > 0 && <span className="whitespace-nowrap text-[var(--nv-text-tertiary)]">无变动 {localStatus?.already}</span>}
-                      {(localStatus?.skipped || 0) > 0 && <span className="whitespace-nowrap text-[var(--nv-text-tertiary)]">跳过 {localStatus?.skipped}</span>}
-                      {(localStatus?.failed || 0) > 0 && <span className="whitespace-nowrap text-[var(--nv-status-danger)]">失败 {localStatus?.failed}</span>}
+                      <span className="whitespace-nowrap">{t('common.pending')} <b className="text-[var(--nv-text-primary)]">{localRemaining}</b></span>
+                      <span className="whitespace-nowrap">{t('common.generated')} <b className="text-[var(--nv-status-success)]">{localStatus?.processed || 0}</b></span>
+                      {(localStatus?.already || 0) > 0 && <span className="whitespace-nowrap text-[var(--nv-text-tertiary)]">{t('common.unchanged')} {localStatus?.already}</span>}
+                      {(localStatus?.skipped || 0) > 0 && <span className="whitespace-nowrap text-[var(--nv-text-tertiary)]">{t('common.skip')} {localStatus?.skipped}</span>}
+                      {(localStatus?.failed || 0) > 0 && <span className="whitespace-nowrap text-[var(--nv-status-danger)]">{t('common.failed')} {localStatus?.failed}</span>}
                     </div>
                   </div>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--nv-bg-elevated)]">
@@ -581,7 +582,7 @@ export default function HighlightsGeneratePanel() {
                         当前生成：<span className="font-normal text-[var(--nv-text-secondary)]">{localStatus.current_video}</span>
                       </h3>
                       {localStatus.stop_requested && (
-                        <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-300">停止中…</span>
+                        <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-300">{t('common.stopping')}</span>
                       )}
                     </div>
                     <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--nv-bg-elevated)]">
@@ -598,16 +599,17 @@ export default function HighlightsGeneratePanel() {
                     <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--nv-text-primary)]">
                       全局进度
                       {batchStatus?.stop_requested && (
-                        <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-xs font-normal text-amber-700 dark:text-amber-300">停止中…</span>
+                        <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-xs font-normal text-amber-700 dark:text-amber-300">{t('common.stopping')}</span>
                       )}
                     </h3>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-[var(--nv-text-secondary)]">
-                      <span className="whitespace-nowrap">视频总数 <b className="text-[var(--nv-text-primary)]">{total}</b></span>
-                      <span className="whitespace-nowrap">已生成 <b className="text-[var(--nv-status-success)]">{processed}</b></span>
-                      <span className="whitespace-nowrap">未处理 <b className="text-[var(--nv-text-primary)]">{remaining}</b></span>
+                      <span className="whitespace-nowrap">{t('count.totalVideos')} <b className="text-[var(--nv-text-primary)]">{total}</b></span>
+                      <span className="whitespace-nowrap">{t('common.generated')} <b className="text-[var(--nv-status-success)]">{processed}</b></span>
+                      <span className="whitespace-nowrap">{t('common.unprocessed')} <b className="text-[var(--nv-text-primary)]">{remaining}</b></span>
                       {(skipped > 0 || failed > 0 || aborted > 0) && (
                         <span className="whitespace-nowrap text-[var(--nv-text-tertiary)]">
-                          跳过 {skipped}
+                          
+                          {t('common.skip')} {skipped}
                           {failed > 0 && <> · 失败 {failed}</>}
                           {aborted > 0 && <> · 已取消 {aborted}</>}
                         </span>
@@ -630,7 +632,7 @@ export default function HighlightsGeneratePanel() {
                         当前处理：<span className="font-normal text-[var(--nv-text-secondary)]">{currentTitle}</span>
                       </h3>
                       {batchStatus?.stop_requested && (
-                        <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-300">停止中…</span>
+                        <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-300">{t('common.stopping')}</span>
                       )}
                     </div>
                     <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--nv-bg-elevated)]">
@@ -684,10 +686,11 @@ export default function HighlightsGeneratePanel() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm font-semibold text-[var(--nv-text-primary)]">库内覆盖情况</h3>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-[var(--nv-text-secondary)]">
-                    <span className="whitespace-nowrap">视频总数 <b className="text-[var(--nv-text-primary)]">{stats.local_videos}</b></span>
-                    <span className="whitespace-nowrap">已生成 <b className="text-[var(--nv-status-success)]">{stats.highlight_media}</b></span>
+                    <span className="whitespace-nowrap">{t('count.totalVideos')} <b className="text-[var(--nv-text-primary)]">{stats.local_videos}</b></span>
+                    <span className="whitespace-nowrap">{t('common.generated')} <b className="text-[var(--nv-status-success)]">{stats.highlight_media}</b></span>
                     <span className="whitespace-nowrap">
-                      未处理{' '}
+                      
+                      {t('common.unprocessed')}{' '}
                       {coverageRemaining > 0 ? (
                         <button
                           type="button"
@@ -725,10 +728,10 @@ export default function HighlightsGeneratePanel() {
                     </span>
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-[var(--nv-text-secondary)]">
-                    <span>成功 <b className="text-[var(--nv-status-success)]">{localStatus?.processed ?? 0}</b></span>
-                    <span>无变动 <b className="text-[var(--nv-text-tertiary)]">{localStatus?.already ?? 0}</b></span>
-                    <span>跳过 <b className="text-[var(--nv-text-tertiary)]">{localStatus?.skipped ?? 0}</b></span>
-                    <span>失败 <b className={(localStatus?.failed ?? 0) > 0 ? 'text-[var(--nv-status-danger)]' : 'text-[var(--nv-text-tertiary)]'}>{localStatus?.failed ?? 0}</b></span>
+                    <span>{t('common.successState')} <b className="text-[var(--nv-status-success)]">{localStatus?.processed ?? 0}</b></span>
+                    <span>{t('common.unchanged')} <b className="text-[var(--nv-text-tertiary)]">{localStatus?.already ?? 0}</b></span>
+                    <span>{t('common.skip')} <b className="text-[var(--nv-text-tertiary)]">{localStatus?.skipped ?? 0}</b></span>
+                    <span>{t('common.failed')} <b className={(localStatus?.failed ?? 0) > 0 ? 'text-[var(--nv-status-danger)]' : 'text-[var(--nv-text-tertiary)]'}>{localStatus?.failed ?? 0}</b></span>
                   </div>
                   {localStatus && localStatus.failed > 0 && localStatus.last_error && (
                     <p className="mt-1 rounded-[var(--nv-radius-control)] border border-[var(--nv-status-danger)]/40 bg-[var(--nv-status-danger)]/5 px-3 py-2 text-xs leading-5 text-[var(--nv-status-danger)]">
@@ -748,9 +751,9 @@ export default function HighlightsGeneratePanel() {
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-[var(--nv-text-secondary)]">
                         <span className="whitespace-nowrap">可生成 <b className="text-[var(--nv-text-primary)]">{scan.eligible_dirs}</b></span>
-                        <span className="whitespace-nowrap">已生成 <b className="text-[var(--nv-status-success)]">{scan.already_dirs}</b></span>
-                        <span className="whitespace-nowrap">待处理 <b className="text-[var(--nv-text-primary)]">{scan.eligible_dirs - scan.already_dirs}</b></span>
-                        <span className="whitespace-nowrap">跳过 <b className={scan.skipped_dirs > 0 ? 'text-[var(--nv-status-danger)]' : 'text-[var(--nv-text-tertiary)]'}>{scan.skipped_dirs}</b></span>
+                        <span className="whitespace-nowrap">{t('common.generated')} <b className="text-[var(--nv-status-success)]">{scan.already_dirs}</b></span>
+                        <span className="whitespace-nowrap">{t('common.pending')} <b className="text-[var(--nv-text-primary)]">{scan.eligible_dirs - scan.already_dirs}</b></span>
+                        <span className="whitespace-nowrap">{t('common.skip')} <b className={scan.skipped_dirs > 0 ? 'text-[var(--nv-status-danger)]' : 'text-[var(--nv-text-tertiary)]'}>{scan.skipped_dirs}</b></span>
                       </div>
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-[var(--nv-bg-elevated)]">
@@ -775,7 +778,8 @@ export default function HighlightsGeneratePanel() {
                                 </p>
                                 {item.generated ? (
                                   <span className="shrink-0 rounded-full border border-[color-mix(in_srgb,var(--nv-accent)_35%,transparent)] bg-[color-mix(in_srgb,var(--nv-accent)_10%,transparent)] px-2 py-0.5 text-[11px] text-[var(--nv-accent)]">
-                                    已生成
+                                    
+                                    {t('common.generated')}
                                   </span>
                                 ) : item.status === 'failed' ? (
                                   <span className="shrink-0 rounded-full border border-[var(--nv-status-danger)]/40 bg-[var(--nv-status-danger)]/10 px-2 py-0.5 text-[11px] text-[var(--nv-status-danger)]">
@@ -821,7 +825,7 @@ export default function HighlightsGeneratePanel() {
               <div className="border-t border-[var(--nv-border)] pt-3">
                 {batchStatus?.finished_at ? (
                   <p className="text-xs text-[var(--nv-text-tertiary)]">
-                    上次全库批量{batchStopped ? '已停止' : '完成'}于 {new Date(batchStatus.finished_at).toLocaleString('zh-CN')}：
+                    上次全库批量{batchStopped ? '已停止' : t('common.done')}于 {new Date(batchStatus.finished_at).toLocaleString('zh-CN')}：
                     成功 {processed} · 跳过 {skipped}
                     {failed > 0 && <> · 失败 {failed}</>}
                     {aborted > 0 && <> · 未处理 {aborted}</>}
@@ -844,7 +848,7 @@ export default function HighlightsGeneratePanel() {
             description={
               generateMethod === 'local'
                 ? '将为符合条件（单视频目录）且尚未生成的影片生成时间线片段与缩略图。'
-                : `将为媒体库中的所有本地视频（约 ${stats ? stats.local_videos : total > 0 ? total : '全部'} 个）分析生成精彩片段。`
+                : `将为媒体库中的所有本地视频（约 ${stats ? stats.local_videos : total > 0 ? total : t('common.all')} 个）分析生成精彩片段。`
             }
             onClose={() => setShowGenerate(false)}
           />
@@ -922,7 +926,8 @@ export default function HighlightsGeneratePanel() {
           </ModalBody>
           <ModalFooter>
             <Button variant="ghost" size="sm" onClick={() => setShowGenerate(false)} disabled={starting}>
-              取消
+              
+              {t('common.cancel')}
             </Button>
             <Button variant="primary" size="sm" onClick={handleGenerate} loading={starting}>
               开始生成
@@ -966,7 +971,7 @@ export default function HighlightsGeneratePanel() {
           tone="danger"
           description="将删除各视频目录下由「本地生成」写入的 .highlights 侧车文件（json / 缩略图 / 旧的切割片段），并清除对应的「手动」精彩片段记录。源视频不受影响。"
           hint="全库分析方式写入软件持久化缓存目录的片段不会被删除。此操作不可恢复。"
-          confirmLabel="删除"
+          confirmLabel={t('common.delete')}
           onConfirm={handleDeleteLocal}
           onClose={() => setShowDeleteConfirm(false)}
           loading={deleting}
@@ -982,7 +987,7 @@ export default function HighlightsGeneratePanel() {
           />
           <ModalBody>
             {pendingLoading ? (
-              <p className="text-sm text-[var(--nv-text-tertiary)]">加载中…</p>
+              <p className="text-sm text-[var(--nv-text-tertiary)]">{t('common.loadingEllipsis')}</p>
             ) : pendingList.length === 0 ? (
               <p className="text-sm text-[var(--nv-text-tertiary)]">没有未处理的视频。</p>
             ) : (
@@ -1007,7 +1012,8 @@ export default function HighlightsGeneratePanel() {
           </ModalBody>
           <ModalFooter>
             <Button variant="ghost" size="sm" onClick={() => setShowPending(false)}>
-              关闭
+              
+              {t('common.close')}
             </Button>
           </ModalFooter>
         </Modal>
@@ -1127,7 +1133,8 @@ export default function HighlightsGeneratePanel() {
           </ModalBody>
           <ModalFooter>
             <Button variant="ghost" size="sm" onClick={() => setShowCheckup(false)} disabled={auditCleaning}>
-              关闭
+              
+              {t('common.close')}
             </Button>
             <Button variant="secondary" size="sm" onClick={() => void handleCheckup()} loading={checkupLoading} disabled={auditCleaning}>
               重新体检

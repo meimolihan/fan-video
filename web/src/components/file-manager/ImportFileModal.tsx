@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { t } from '@/i18n'
 import { Loader2, Plus, Upload } from 'lucide-react'
 import type { Library } from '@/types'
 import { fileManagerApi } from '@/api'
@@ -63,12 +64,12 @@ export default function ImportFileModal({ libraries, onClose, onSuccess }: Impor
       open
       onClose={onClose}
       size="md"
-      ariaLabel="导入影视文件"
+      ariaLabel={t('common.importMediaFiles')}
       panelClassName="max-w-lg"
     >
       <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
         <ModalHeader
-          title="导入影视文件"
+          title={t('common.importMediaFiles')}
           description="添加服务器可访问的视频文件路径，可选指定标题、类型和媒体库。"
           icon={<Plus size={18} aria-hidden="true" />}
           onClose={onClose}
@@ -102,20 +103,20 @@ export default function ImportFileModal({ libraries, onClose, onSuccess }: Impor
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block space-y-1.5">
-                <span className="text-sm font-medium text-[var(--nv-text-secondary)]">媒体类型</span>
+                <span className="text-sm font-medium text-[var(--nv-text-secondary)]">{t('common.mediaType')}</span>
                 <Select
                   value={importMediaType}
                   onChange={(event) => setImportMediaType(event.target.value)}
                   className="w-full"
                   disabled={importing}
                 >
-                  <option value="movie">视频</option>
-                  <option value="episode">剧集</option>
+                  <option value="movie">{t('media.movie')}</option>
+                  <option value="episode">{t('media.episode')}</option>
                 </Select>
               </label>
 
               <label className="block space-y-1.5">
-                <span className="text-sm font-medium text-[var(--nv-text-secondary)]">媒体库</span>
+                <span className="text-sm font-medium text-[var(--nv-text-secondary)]">{t('nav.libraries')}</span>
                 <Select
                   value={importLibraryId}
                   onChange={(event) => setImportLibraryId(event.target.value)}
@@ -138,13 +139,14 @@ export default function ImportFileModal({ libraries, onClose, onSuccess }: Impor
 
         <ModalFooter>
           <Button type="button" variant="ghost" onClick={onClose} disabled={importing}>
-            取消
+            
+            {t('common.cancel')}
           </Button>
           <Button type="submit" variant="primary" loading={importing}>
             {importing
               ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
               : <Upload size={15} aria-hidden="true" />}
-            {importing ? '导入中...' : '导入'}
+            {importing ? t('common.importing') : t('importExport.import')}
           </Button>
         </ModalFooter>
       </form>

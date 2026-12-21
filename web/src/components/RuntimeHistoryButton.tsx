@@ -1,4 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react'
+import { t } from '@/i18n'
 import {
   Archive,
   ArrowLeft,
@@ -51,16 +52,16 @@ function formatDate(value?: string) {
 
 function statusText(status: string) {
   const labels: Record<string, string> = {
-    completed: '已完成',
-    failed: '失败',
-    cancelled: '已取消',
+    completed: t('live.completed'),
+    failed: t('common.failed'),
+    cancelled: t('common.cancelled'),
     retired: '已退役',
     queued: '历史排队残留',
     claimed: '历史 Claim 残留',
     running: '历史运行残留',
     cancel_requested: '取消中残留',
   }
-  return labels[status] || status || '未知'
+  return labels[status] || status || t('castGrid.unknown')
 }
 
 function statusTone(status: string): TagTone {
@@ -254,7 +255,7 @@ export default function RuntimeHistoryButton() {
 
               {detailLoading ? (
                 <div className="flex min-h-64 items-center justify-center">
-                  <Loader2 size={26} className="animate-spin text-[var(--nv-action-primary)]" aria-label="加载中" />
+                  <Loader2 size={26} className="animate-spin text-[var(--nv-action-primary)]" aria-label={t('common.loadingShort')} />
                 </div>
               ) : detail ? (
                 <div className="space-y-5">
@@ -271,7 +272,7 @@ export default function RuntimeHistoryButton() {
                         ['Intent', detail.job.intent || '—'],
                         ['Profile', detail.job.profile_id || '—'],
                         ['完整性', detail.job.integrity_state],
-                        ['创建时间', formatDate(detail.job.created_at)],
+                        [t('common.createdAt'), formatDate(detail.job.created_at)],
                         ['结束时间', formatDate(detail.job.completed_at)],
                         ['Artifact 大小', formatBytes(detail.job.artifact_bytes)],
                       ].map(([label, value]) => (
@@ -347,10 +348,10 @@ export default function RuntimeHistoryButton() {
                       wrapperClassName="relative min-w-[14rem] flex-1"
                     />
                     <Select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1) }} aria-label="运行状态">
-                      <option value="">全部状态</option>
-                      <option value="completed">已完成</option>
-                      <option value="failed">失败</option>
-                      <option value="cancelled">已取消</option>
+                      <option value="">{t('common.allStatus')}</option>
+                      <option value="completed">{t('live.completed')}</option>
+                      <option value="failed">{t('common.failed')}</option>
+                      <option value="cancelled">{t('common.cancelled')}</option>
                       <option value="retired">已退役</option>
                     </Select>
                     <Button type="submit" variant="secondary">查询</Button>
@@ -364,7 +365,7 @@ export default function RuntimeHistoryButton() {
 
                   {loading && !list ? (
                     <div className="flex min-h-64 items-center justify-center">
-                      <Loader2 size={26} className="animate-spin text-[var(--nv-action-primary)]" aria-label="加载中" />
+                      <Loader2 size={26} className="animate-spin text-[var(--nv-action-primary)]" aria-label={t('common.loadingShort')} />
                     </div>
                   ) : list?.items.length ? (
                     <div className="space-y-2">{list.items.map((item) => <HistoryCard key={item.id} item={item} onOpen={(id) => void openDetail(id)} />)}</div>
@@ -379,10 +380,10 @@ export default function RuntimeHistoryButton() {
                     <div className="flex items-center justify-between border-t border-[var(--nv-border-subtle)] pt-4">
                       <span className="text-xs text-[var(--nv-text-tertiary)]">第 {list.page} / {list.total_pages} 页 · 共 {list.total} 条</span>
                       <div className="flex gap-2">
-                        <Button variant="ghost" size="sm" iconOnly onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={page <= 1 || loading} aria-label="上一页">
+                        <Button variant="ghost" size="sm" iconOnly onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={page <= 1 || loading} aria-label={t('pagination.prev')}>
                           <ChevronLeft size={16} aria-hidden="true" />
                         </Button>
-                        <Button variant="ghost" size="sm" iconOnly onClick={() => setPage((value) => Math.min(list.total_pages, value + 1))} disabled={page >= list.total_pages || loading} aria-label="下一页">
+                        <Button variant="ghost" size="sm" iconOnly onClick={() => setPage((value) => Math.min(list.total_pages, value + 1))} disabled={page >= list.total_pages || loading} aria-label={t('pagination.next')}>
                           <ChevronRight size={16} aria-hidden="true" />
                         </Button>
                       </div>

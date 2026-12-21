@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { t } from '@/i18n'
 import { AlertTriangle, Loader2, ShieldCheck } from 'lucide-react'
 import VideoPlayer from './VideoPlayer'
 import SessionVideoPlayer from './SessionVideoPlayer'
@@ -88,7 +89,7 @@ function planHasUsableSource(plan: PlaybackPlan): boolean {
 }
 
 function labelForMode(mode: BrowserPlaybackMode): string {
-  if (mode === 'direct') return '直接播放'
+  if (mode === 'direct') return t('hero.directPlay')
   if (mode === 'remux') return 'Remux 兼容播放'
   if (mode === 'smart_remux') return 'Smart Remux（音频转码）'
   return 'HLS 转码播放'
@@ -288,7 +289,7 @@ export default function AdaptiveWebVideoPlayer({
         <AlertTriangle className="text-[var(--nv-player-danger)]" size={34} aria-hidden="true" />
         <p className="text-base font-medium">所有兼容播放方式都失败了</p>
         <p className="max-w-2xl text-sm text-[var(--nv-player-text-tertiary)]">{terminalError}</p>
-        {onBack && <button type="button" onClick={onBack} className="mt-2 rounded-[var(--nv-player-radius-control)] border border-[var(--nv-player-border)] bg-[var(--nv-player-surface-soft)] px-4 py-2 text-sm transition-colors hover:bg-[var(--nv-player-surface-hover)]">返回</button>}
+        {onBack && <button type="button" onClick={onBack} className="mt-2 rounded-[var(--nv-player-radius-control)] border border-[var(--nv-player-border)] bg-[var(--nv-player-surface-soft)] px-4 py-2 text-sm transition-colors hover:bg-[var(--nv-player-surface-hover)]">{t('common.back')}</button>}
       </div>
     )
   }

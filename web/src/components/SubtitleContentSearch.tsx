@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { t } from '@/i18n'
 import { Search, X, Clock, ChevronRight, Subtitles } from 'lucide-react'
 import clsx from 'clsx'
 
@@ -155,10 +156,10 @@ export default function SubtitleContentSearch({ videoRef, onClose, hasActiveSubt
       <div className="player-overlay-panel absolute bottom-full right-0 mb-3 w-[360px] max-w-[calc(100vw-24px)]" onClick={(event) => event.stopPropagation()}>
         <div className="player-overlay-panel-header">
           <div className="player-overlay-panel-heading">
-            <div className="player-overlay-panel-title"><Search size={16} aria-hidden="true" /><span>字幕搜索</span></div>
+            <div className="player-overlay-panel-title"><Search size={16} aria-hidden="true" /><span>{t('subtitle.searchShort')}</span></div>
             <div className="player-overlay-panel-subtitle">在当前字幕轨道中快速定位对白</div>
           </div>
-          <button type="button" onClick={onClose} className="player-overlay-close" title="关闭" aria-label="关闭字幕搜索"><X size={16} aria-hidden="true" /></button>
+          <button type="button" onClick={onClose} className="player-overlay-close" title={t('common.close')} aria-label={t('subtitle.closeSearch')}><X size={16} aria-hidden="true" /></button>
         </div>
         <div className="player-overlay-body">
           <div className="player-overlay-empty">
@@ -177,13 +178,13 @@ export default function SubtitleContentSearch({ videoRef, onClose, hasActiveSubt
     <div className="player-overlay-panel absolute bottom-full right-0 mb-3 w-[440px] max-w-[calc(100vw-24px)]" onClick={(event) => event.stopPropagation()}>
       <div className="player-overlay-panel-header">
         <div className="player-overlay-panel-heading">
-          <div className="player-overlay-panel-title"><Search size={16} aria-hidden="true" /><span>字幕搜索</span></div>
+          <div className="player-overlay-panel-title"><Search size={16} aria-hidden="true" /><span>{t('subtitle.searchShort')}</span></div>
           <div className="player-overlay-panel-subtitle">搜索当前字幕内容并快速跳转</div>
         </div>
         <div className="player-overlay-inline-actions">
-          <span className="player-overlay-chip"><kbd>↑↓</kbd> 导航</span>
-          <span className="player-overlay-chip"><kbd>↵</kbd> 跳转</span>
-          <button type="button" onClick={onClose} className="player-overlay-close" title="关闭" aria-label="关闭字幕搜索"><X size={16} aria-hidden="true" /></button>
+          <span className="player-overlay-chip"><kbd>↑↓</kbd>  {t('subtitle.navigate')}</span>
+          <span className="player-overlay-chip"><kbd>↵</kbd>  {t('subtitle.jump')}</span>
+          <button type="button" onClick={onClose} className="player-overlay-close" title={t('common.close')} aria-label={t('subtitle.closeSearch')}><X size={16} aria-hidden="true" /></button>
         </div>
       </div>
 
@@ -206,16 +207,16 @@ export default function SubtitleContentSearch({ videoRef, onClose, hasActiveSubt
             placeholder="输入关键词搜索字幕内容..."
           />
           {keyword && (
-            <button type="button" onClick={() => { setKeyword(''); setResults([]); setSearched(false); setShowHistory(history.length > 0); inputRef.current?.focus() }} className="player-overlay-input-clear" title="清空" aria-label="清空关键词"><X size={13} aria-hidden="true" /></button>
+            <button type="button" onClick={() => { setKeyword(''); setResults([]); setSearched(false); setShowHistory(history.length > 0); inputRef.current?.focus() }} className="player-overlay-input-clear" title={t('history.clear')} aria-label={t('subtitle.clearKeyword')}><X size={13} aria-hidden="true" /></button>
           )}
-          <button type="button" onClick={() => doSearch(keyword)} disabled={!keyword.trim()} className="player-overlay-input-action">搜索</button>
+          <button type="button" onClick={() => doSearch(keyword)} disabled={!keyword.trim()} className="player-overlay-input-action">{t('common.search')}</button>
         </div>
 
         {showHistory && !searched && history.length > 0 && (
           <div className="mt-4">
             <div className="player-overlay-section-label">
-              <span className="inline-flex items-center gap-1.5"><Clock size={11} aria-hidden="true" />搜索历史</span>
-              <button type="button" onClick={clearHistory} className="normal-case tracking-normal text-[var(--nv-player-text-faint)] transition-colors hover:text-[var(--nv-player-danger)]">清空</button>
+              <span className="inline-flex items-center gap-1.5"><Clock size={11} aria-hidden="true" />{t('subtitle.searchHistory')}</span>
+              <button type="button" onClick={clearHistory} className="normal-case tracking-normal text-[var(--nv-player-text-faint)] transition-colors hover:text-[var(--nv-player-danger)]">{t('history.clear')}</button>
             </div>
             <div className="player-overlay-list player-overlay-scroll max-h-[220px] overflow-y-auto pr-1">
               {history.map((item) => (
@@ -223,7 +224,7 @@ export default function SubtitleContentSearch({ videoRef, onClose, hasActiveSubt
                   <button type="button" onClick={() => { setKeyword(item); doSearch(item) }} className="player-overlay-item flex-1">
                     <div className="player-overlay-item-primary"><Clock size={13} className="shrink-0 text-[var(--nv-player-text-faint)]" aria-hidden="true" /><div className="player-overlay-item-title">{item}</div></div>
                   </button>
-                  <button type="button" onClick={() => removeHistory(item)} className="player-overlay-close opacity-0 transition-opacity group-hover:opacity-100" title="删除记录" aria-label={`删除搜索记录 ${item}`}><X size={13} aria-hidden="true" /></button>
+                  <button type="button" onClick={() => removeHistory(item)} className="player-overlay-close opacity-0 transition-opacity group-hover:opacity-100" title={t('subtitle.deleteRecord')} aria-label={`删除搜索记录 ${item}`}><X size={13} aria-hidden="true" /></button>
                 </div>
               ))}
             </div>
@@ -233,7 +234,7 @@ export default function SubtitleContentSearch({ videoRef, onClose, hasActiveSubt
         {searched && (
           <div className="mt-4">
             <div className="player-overlay-section-label">
-              <span>{results.length > 0 ? `搜索结果 · ${results.length}` : '搜索结果'}</span>
+              <span>{results.length > 0 ? `搜索结果 · ${results.length}` : t('search.results')}</span>
               {results.length > 0 && activeIndex >= 0 && <span className="normal-case tracking-normal">{activeIndex + 1} / {results.length}</span>}
             </div>
             {results.length > 0 ? (

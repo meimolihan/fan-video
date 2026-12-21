@@ -1,4 +1,5 @@
 import { ArrowUp } from 'lucide-react'
+import { t } from '@/i18n'
 import { useEffect, useState } from 'react'
 
 export interface BackToTopProps {
@@ -45,8 +46,8 @@ export default function BackToTop({
     <button
       type="button"
       className="nv-back-to-top"
-      aria-label="返回顶部"
-      title="返回顶部"
+      aria-label={t('common.backToTop')}
+      title={t('common.backToTop')}
       hidden={!visible}
       onClick={handleClick}
     >

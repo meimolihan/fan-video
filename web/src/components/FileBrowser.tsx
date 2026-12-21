@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { t } from '@/i18n'
 import { adminApi } from '@/api'
 import {
   Check,
@@ -65,9 +66,9 @@ export default function FileBrowser({ open, onClose, onSelect, initialPath }: Fi
   }
 
   return (
-    <Modal open={open} onClose={onClose} size="md" ariaLabel="选择文件夹">
+    <Modal open={open} onClose={onClose} size="md" ariaLabel={t('common.selectFolder')}>
       <ModalHeader
-        title="选择文件夹"
+        title={t('common.selectFolder')}
         description="浏览服务器目录并选择要使用的文件夹。"
         icon={<FolderOpen size={18} aria-hidden="true" />}
         onClose={onClose}
@@ -89,7 +90,8 @@ export default function FileBrowser({ open, onClose, onSelect, initialPath }: Fi
               className="flex w-full items-center gap-3 rounded-[var(--nv-radius-control)] px-3 py-2.5 text-left text-sm font-medium text-[var(--nv-text-secondary)] transition-colors hover:bg-[var(--nv-bg-hover)] hover:text-[var(--nv-text-primary)]"
             >
               <ChevronUp size={16} className="shrink-0 text-[var(--nv-action-primary)]" aria-hidden="true" />
-              上级目录
+              
+              {t('common.parentDir')}
             </button>
           )}
 
@@ -116,7 +118,7 @@ export default function FileBrowser({ open, onClose, onSelect, initialPath }: Fi
           {!loading && !error && items.length === 0 && (
             <EmptyState
               icon={<Folder size={24} aria-hidden="true" />}
-              title="没有子文件夹"
+              title={t('common.noSubfolder')}
               description="可以选择当前目录，或返回上级目录继续浏览。"
             />
           )}
@@ -146,10 +148,11 @@ export default function FileBrowser({ open, onClose, onSelect, initialPath }: Fi
           已选择：{currentPath}
         </p>
         <div className="flex items-center gap-2">
-          <Button type="button" variant="ghost" onClick={onClose}>取消</Button>
+          <Button type="button" variant="ghost" onClick={onClose}>{t('common.cancel')}</Button>
           <Button type="button" variant="primary" onClick={selectCurrentFolder}>
             <Check size={14} aria-hidden="true" />
-            选择此文件夹
+            
+            {t('common.chooseThisFolder')}
           </Button>
         </div>
       </ModalFooter>

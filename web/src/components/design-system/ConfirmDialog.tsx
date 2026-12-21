@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { t } from '@/i18n'
 import { AlertTriangle } from 'lucide-react'
 import { Button } from './index'
 import { Modal, ModalBody, ModalFooter, ModalHeader } from './Modal'
@@ -20,7 +21,7 @@ export default function ConfirmDialog({
   description,
   hint,
   confirmLabel,
-  cancelLabel = '取消',
+  cancelLabel = t('common.cancel'),
   onConfirm,
   onClose,
   tone = 'warning',

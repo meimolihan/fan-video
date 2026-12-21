@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { t } from '@/i18n'
 import {
   AlertCircle,
   CircleDot,
@@ -35,15 +36,15 @@ interface ActionMeta {
 function getActionMeta(action: string): ActionMeta {
   switch (action) {
     case 'import':
-      return { label: '导入', tone: 'success', icon: <Upload size={14} aria-hidden="true" /> }
+      return { label: t('importExport.import'), tone: 'success', icon: <Upload size={14} aria-hidden="true" /> }
     case 'edit':
-      return { label: '编辑', tone: 'brand', icon: <Edit3 size={14} aria-hidden="true" /> }
+      return { label: t('common.edit'), tone: 'brand', icon: <Edit3 size={14} aria-hidden="true" /> }
     case 'delete':
-      return { label: '删除', tone: 'danger', icon: <Trash2 size={14} aria-hidden="true" /> }
+      return { label: t('common.delete'), tone: 'danger', icon: <Trash2 size={14} aria-hidden="true" /> }
     case 'rename':
-      return { label: '重命名', tone: 'warning', icon: <Wand2 size={14} aria-hidden="true" /> }
+      return { label: t('common.rename'), tone: 'warning', icon: <Wand2 size={14} aria-hidden="true" /> }
     default:
-      return { label: action || '操作', tone: 'neutral', icon: <CircleDot size={14} aria-hidden="true" /> }
+      return { label: action || t('common.operation'), tone: 'neutral', icon: <CircleDot size={14} aria-hidden="true" /> }
   }
 }
 
@@ -91,10 +92,10 @@ export default function OperationLogsModal({ onClose }: OperationLogsModalProps)
   }, [])
 
   return (
-    <Modal open onClose={onClose} size="md" ariaLabel="操作日志">
+    <Modal open onClose={onClose} size="md" ariaLabel={t('common.operationLog')}>
       <div className="flex min-h-0 flex-1 flex-col">
         <ModalHeader
-          title="操作日志"
+          title={t('common.operationLog')}
           description="最近 50 条文件导入、编辑、删除与重命名记录。"
           icon={<History size={18} aria-hidden="true" />}
           onClose={onClose}
@@ -114,7 +115,7 @@ export default function OperationLogsModal({ onClose }: OperationLogsModalProps)
                 当前无法读取日志记录，请检查连接后重试。
               </div>
               <Button type="button" variant="secondary" size="sm" className="mt-4" onClick={() => void loadLogs()}>
-                <RefreshCw size={14} aria-hidden="true" />重试
+                <RefreshCw size={14} aria-hidden="true" />{t('common.retry')}
               </Button>
             </div>
           ) : operationLogs.length > 0 ? (
@@ -160,7 +161,7 @@ export default function OperationLogsModal({ onClose }: OperationLogsModalProps)
         </ModalBody>
 
         <ModalFooter>
-          <Button type="button" variant="ghost" onClick={onClose}>关闭</Button>
+          <Button type="button" variant="ghost" onClick={onClose}>{t('common.close')}</Button>
         </ModalFooter>
       </div>
     </Modal>

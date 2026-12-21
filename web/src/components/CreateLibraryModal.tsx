@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { t } from '@/i18n'
 import type { CreateLibraryRequest, LibraryAdvancedSettings } from '@/types'
 import { AlertCircle, FolderPlus, Plus, Trash2 } from 'lucide-react'
 import FileBrowser from './FileBrowser'
@@ -55,7 +56,7 @@ export default function CreateLibraryModal({ open, onClose, onCreate }: CreateLi
 
   const handleSubmit = async () => {
     if (!name.trim()) {
-      setError('请输入媒体库名称')
+      setError(t('common.libraryNamePlaceholder'))
       nameInputRef.current?.focus()
       return
     }
@@ -89,16 +90,16 @@ export default function CreateLibraryModal({ open, onClose, onCreate }: CreateLi
 
   return (
     <>
-      <Modal open={open} onClose={onClose} size="lg" ariaLabel="创建媒体库">
+      <Modal open={open} onClose={onClose} size="lg" ariaLabel={t('library.create')}>
         <ModalHeader
-          title="创建媒体库"
+          title={t('library.create')}
           description="选择内容类型、添加一个或多个媒体目录，并按需配置扫描与刮削策略。"
           icon={<FolderPlus size={18} />}
           onClose={onClose}
         />
 
         <ModalBody className="space-y-6">
-          <FieldBlock label="内容类型" description="类型只影响媒体识别策略，选中状态统一使用主品牌色。">
+          <FieldBlock label={t('common.contentType')} description="类型只影响媒体识别策略，选中状态统一使用主品牌色。">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {LIBRARY_TYPES.map((type) => {
                 const Icon = type.icon
@@ -123,15 +124,15 @@ export default function CreateLibraryModal({ open, onClose, onCreate }: CreateLi
                     >
                       <Icon size={18} />
                     </div>
-                    <div className="text-sm font-semibold text-[var(--nv-text-primary)]">{type.label}</div>
-                    <div className="mt-1 text-[11px] leading-4 text-[var(--nv-text-tertiary)]">{type.desc}</div>
+                    <div className="text-sm font-semibold text-[var(--nv-text-primary)]">{t(type.label)}</div>
+                    <div className="mt-1 text-[11px] leading-4 text-[var(--nv-text-tertiary)]">{t(type.desc)}</div>
                   </button>
                 )
               })}
             </div>
           </FieldBlock>
 
-          <FieldBlock label="媒体库名称">
+          <FieldBlock label={t('common.libraryName')}>
             <div className="relative">
               <Input
                 ref={nameInputRef}
@@ -143,7 +144,7 @@ export default function CreateLibraryModal({ open, onClose, onCreate }: CreateLi
                     setError('')
                   }
                 }}
-                placeholder="请输入媒体库名称"
+                placeholder={t('common.libraryNamePlaceholder')}
                 className="pr-16"
                 onKeyDown={(event) => event.key === 'Enter' && handleSubmit()}
               />
@@ -154,7 +155,7 @@ export default function CreateLibraryModal({ open, onClose, onCreate }: CreateLi
           </FieldBlock>
 
           <FieldBlock
-            label="媒体文件夹"
+            label={t('common.mediaFolder')}
             description={
               <>
                 支持多个目录，第一个路径作为主路径。例如{' '}
@@ -173,7 +174,7 @@ export default function CreateLibraryModal({ open, onClose, onCreate }: CreateLi
                     variant="ghost"
                     iconOnly
                     onClick={() => setBrowsingIndex(index)}
-                    title="浏览服务器目录"
+                    title={t('common.browseServerDir')}
                   >
                     <FolderPlus size={17} />
                   </Button>
@@ -186,7 +187,7 @@ export default function CreateLibraryModal({ open, onClose, onCreate }: CreateLi
                       setError('')
                     }}
                     className="flex-1"
-                    placeholder={index === 0 ? '主路径，如 /media/movies 或 D:\\Videos' : '额外路径'}
+                    placeholder={index === 0 ? '主路径，如 /media/movies 或 D:\\Videos' : t('common.extraPath')}
                     onKeyDown={(event) => event.key === 'Enter' && handleSubmit()}
                   />
                   {paths.length > 1 && (
@@ -198,7 +199,7 @@ export default function CreateLibraryModal({ open, onClose, onCreate }: CreateLi
                         setPaths((prev) => prev.filter((_, itemIndex) => itemIndex !== index))
                         setError('')
                       }}
-                      title="移除该路径"
+                      title={t('common.removePath')}
                       className="text-[var(--nv-status-danger)]"
                     >
                       <Trash2 size={16} />
@@ -209,7 +210,8 @@ export default function CreateLibraryModal({ open, onClose, onCreate }: CreateLi
             </div>
             <Button type="button" variant="ghost" size="sm" onClick={() => setPaths((prev) => [...prev, ''])}>
               <Plus size={14} />
-              添加文件夹
+              
+              {t('common.addFolder')}
             </Button>
           </FieldBlock>
 
@@ -230,10 +232,11 @@ export default function CreateLibraryModal({ open, onClose, onCreate }: CreateLi
 
         <ModalFooter>
           <Button type="button" variant="secondary" onClick={onClose} disabled={submitting}>
-            取消
+            
+            {t('common.cancel')}
           </Button>
           <Button type="button" variant="primary" onClick={handleSubmit} loading={submitting}>
-            {submitting ? '创建中...' : '确认创建'}
+            {submitting ? t('common.creating') : t('common.confirmCreate')}
           </Button>
         </ModalFooter>
       </Modal>

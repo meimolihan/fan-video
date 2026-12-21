@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react'
+import { t } from '@/i18n'
 import { AlertTriangle, Edit3, FolderOpen, Trash2 } from 'lucide-react'
 import {
   Button,
@@ -50,9 +51,9 @@ export default function FolderOperationModal({
 
   if (isDelete) {
     return (
-      <Modal open onClose={onClose} size="sm" ariaLabel="删除文件夹">
+      <Modal open onClose={onClose} size="sm" ariaLabel={t('common.deleteFolder')}>
         <ModalHeader
-          title="删除文件夹"
+          title={t('common.deleteFolder')}
           description={`确认如何处理「${targetName}」。`}
           icon={<Trash2 size={18} aria-hidden="true" />}
           onClose={onClose}
@@ -80,7 +81,7 @@ export default function FolderOperationModal({
           </div>
         </ModalBody>
         <ModalFooter>
-          <Button type="button" variant="ghost" onClick={onClose}>取消</Button>
+          <Button type="button" variant="ghost" onClick={onClose}>{t('common.cancel')}</Button>
           <Button type="button" variant="secondary" onClick={() => void onDelete(false)}>
             仅删除空文件夹
           </Button>
@@ -94,10 +95,10 @@ export default function FolderOperationModal({
   }
 
   return (
-    <Modal open onClose={onClose} size="sm" ariaLabel={isCreate ? '新建文件夹' : '重命名文件夹'}>
+    <Modal open onClose={onClose} size="sm" ariaLabel={isCreate ? t('common.newFolder') : t('common.renameFolder')}>
       <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
         <ModalHeader
-          title={isCreate ? '新建文件夹' : '重命名文件夹'}
+          title={isCreate ? t('common.newFolder') : t('common.renameFolder')}
           description={
             isCreate
               ? `在「${targetName}」下创建新的子文件夹。`
@@ -110,7 +111,7 @@ export default function FolderOperationModal({
         <ModalBody className="space-y-4">
           <label className="block space-y-1.5">
             <span className="text-xs font-medium text-[var(--nv-text-tertiary)]">
-              {isCreate ? '文件夹名称' : '新名称'}
+              {isCreate ? t('common.folderName') : '新名称'}
             </span>
             <Input
               type="text"
@@ -118,7 +119,7 @@ export default function FolderOperationModal({
               onChange={(event) => onValueChange(event.target.value)}
               placeholder={isCreate ? '输入文件夹名称' : '输入新名称'}
               autoFocus
-              aria-label={isCreate ? '文件夹名称' : '新文件夹名称'}
+              aria-label={isCreate ? t('common.folderName') : '新文件夹名称'}
             />
           </label>
 
@@ -132,10 +133,10 @@ export default function FolderOperationModal({
         </ModalBody>
 
         <ModalFooter>
-          <Button type="button" variant="ghost" onClick={onClose}>取消</Button>
+          <Button type="button" variant="ghost" onClick={onClose}>{t('common.cancel')}</Button>
           <Button type="submit" variant="primary">
             {isCreate ? <FolderOpen size={15} aria-hidden="true" /> : <Edit3 size={15} aria-hidden="true" />}
-            {isCreate ? '创建' : '确认重命名'}
+            {isCreate ? t('playlists.createBtn') : '确认重命名'}
           </Button>
         </ModalFooter>
       </form>

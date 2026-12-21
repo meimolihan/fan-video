@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { t } from '@/i18n'
 import { storageApi } from '@/api'
 import type { AlistConfig, AlistStatus, S3Config, S3Status } from '@/api/storage'
 import {
@@ -117,7 +118,7 @@ export function AlistSection() {
       setToast({ ok: true, msg: 'Alist 配置已保存' })
       await load()
     } catch (error) {
-      setToast({ ok: false, msg: '保存失败: ' + formatErrMsg(error, '') })
+      setToast({ ok: false, msg: t('common.saveFailedColon') + formatErrMsg(error, '') })
     } finally {
       setSaving(false)
     }
@@ -206,7 +207,7 @@ export function AlistSection() {
 
       <FieldGroup title="鉴权" description="推荐使用 Token，二者都填时 Token 优先">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Field label="用户名">
+          <Field label={t('auth.username')}>
             <Input
               type="text"
               value={config.username}
@@ -215,7 +216,7 @@ export function AlistSection() {
               autoComplete="username"
             />
           </Field>
-          <Field label="密码">
+          <Field label={t('auth.password')}>
             <Input
               type={showPwd ? 'text' : 'password'}
               value={config.password}
@@ -305,9 +306,10 @@ export function AlistSection() {
               loading={testing}
               icon={<Wifi size={16} />}
             >
-              测试连接
+              
+              {t('admin.tmdbTestConnection')}
             </ActionButton>
-            <ActionButton variant="icon" onClick={load} icon={<RefreshCw size={16} />} aria-label="刷新" />
+            <ActionButton variant="icon" onClick={load} icon={<RefreshCw size={16} />} aria-label={t('common.refresh')} />
           </>
         }
         primaryActions={
@@ -367,7 +369,7 @@ export function S3Section() {
       setToast({ ok: true, msg: 'S3 配置已保存' })
       await load()
     } catch (error) {
-      setToast({ ok: false, msg: '保存失败: ' + formatErrMsg(error, '') })
+      setToast({ ok: false, msg: t('common.saveFailedColon') + formatErrMsg(error, '') })
     } finally {
       setSaving(false)
     }
@@ -570,9 +572,10 @@ export function S3Section() {
               loading={testing}
               icon={<Wifi size={16} />}
             >
-              测试连接
+              
+              {t('admin.tmdbTestConnection')}
             </ActionButton>
-            <ActionButton variant="icon" onClick={load} icon={<RefreshCw size={16} />} aria-label="刷新" />
+            <ActionButton variant="icon" onClick={load} icon={<RefreshCw size={16} />} aria-label={t('common.refresh')} />
           </>
         }
         primaryActions={

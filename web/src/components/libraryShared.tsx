@@ -3,11 +3,12 @@ import { Eye, Film, Layers, Search, Tv, Video } from 'lucide-react'
 import type { LibraryAdvancedSettings } from '@/types'
 import { Input, Select, Surface, Tag } from './design-system'
 
+// label/desc 为 i18n key，使用处通过 t() 解析
 export const LIBRARY_TYPES = [
-  { value: 'movie' as const, label: '视频', desc: '各种类型视频', icon: Film },
-  { value: 'tvshow' as const, label: '电视节目', desc: '电视剧、综艺等', icon: Tv },
-  { value: 'mixed' as const, label: '混合影片', desc: '视频和电视节目', icon: Layers },
-  { value: 'other' as const, label: '其他视频', desc: '个人视频、课程等', icon: Video },
+  { value: 'movie' as const, label: 'media.movie', desc: 'libType.movieDesc', icon: Film },
+  { value: 'tvshow' as const, label: 'common.tvProgram', desc: 'libType.tvshowDesc', icon: Tv },
+  { value: 'mixed' as const, label: 'common.mixedMovie', desc: 'libType.mixedDesc', icon: Layers },
+  { value: 'other' as const, label: 'common.otherVideo', desc: 'libType.otherDesc', icon: Video },
 ]
 
 export const METADATA_LANG_OPTIONS = [

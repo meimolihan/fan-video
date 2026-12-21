@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { t } from '@/i18n'
 import { BarChart3, Bookmark, ChevronRight, Clock, Heart, ListVideo, Moon, Server, Settings, Sun, UserRound } from 'lucide-react'
 import { Button, Section, Tag } from '@/components/design-system'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
@@ -35,7 +36,7 @@ export default function MyPage() {
       ? '正式版'
       : manifest?.profile === 'full'
         ? '旧版兼容'
-        : '未知'
+        : t('castGrid.unknown')
 
   const profileDescription = manifest?.profile === 'lite'
     ? 'Fan-Video 正式服务端，面向 NAS 与家庭影音场景优化，扩展能力按配置启用。'
@@ -72,7 +73,7 @@ export default function MyPage() {
           <LanguageSwitcher />
           <Button type="button" variant="ghost" onClick={toggleTheme} className="!justify-start">
             {theme === 'dark' ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
-            {theme === 'dark' ? '切换浅色模式' : '切换深色模式'}
+            {theme === 'dark' ? t('nav.switchLight') : t('nav.switchDark')}
           </Button>
         </div>
       </Section>

@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react'
+import { t } from '@/i18n'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button, Input, Select } from '@/components/design-system'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -70,22 +71,22 @@ export default function Pagination({
   const lastItem = total && total > 0 ? Math.min(page * safePageSize, total) : 0
 
   return (
-    <nav className="nv-pagination" aria-label="分页导航">
+    <nav className="nv-pagination" aria-label={t('common.paginationNav')}>
       {showTotal && total !== undefined && (
         <div className="nv-pagination-summary" aria-live="polite">
           {firstItem > 0 ? `第 ${firstItem}-${lastItem} 项 / 共 ${total}` : `共 ${total} 项`}
         </div>
       )}
 
-      <div className="nv-pagination-pages" role="group" aria-label="页码">
+      <div className="nv-pagination-pages" role="group" aria-label={t('common.pageNumber')}>
         <Button
           variant="secondary"
           size="sm"
           iconOnly
           onClick={() => onPageChange(Math.max(1, page - 1))}
           disabled={page === 1}
-          title="上一页"
-          aria-label="上一页"
+          title={t('pagination.prev')}
+          aria-label={t('pagination.prev')}
           className="nv-pagination-arrow"
         >
           <ChevronLeft size={14} aria-hidden="true" />
@@ -113,8 +114,8 @@ export default function Pagination({
           iconOnly
           onClick={() => onPageChange(Math.min(totalPages, page + 1))}
           disabled={page === totalPages}
-          title="下一页"
-          aria-label="下一页"
+          title={t('pagination.next')}
+          aria-label={t('pagination.next')}
           className="nv-pagination-arrow"
         >
           <ChevronRight size={14} aria-hidden="true" />
@@ -124,12 +125,12 @@ export default function Pagination({
       <div className="nv-pagination-options">
         {pageSizeOptions && pageSizeOptions.length > 0 && onPageSizeChange && (
           <label className="nv-pagination-size">
-            <span>每页</span>
+            <span>{t('common.perPage')}</span>
             <Select
               value={pageSize}
               onChange={(event) => onPageSizeChange(Number(event.target.value))}
               style={{ width: '3.5rem', flex: '0 0 3.5rem' }}
-              aria-label="每页数量"
+              aria-label={t('common.pageSize')}
             >
               {pageSizeOptions.map((size) => <option key={size} value={size}>{size}</option>)}
             </Select>
@@ -138,7 +139,7 @@ export default function Pagination({
 
         {showJumper && totalPages > 5 && (
           <label className="nv-pagination-jumper">
-            <span>跳至</span>
+            <span>{t('common.jumpTo')}</span>
             <Input
               type="number"
               min={1}
@@ -146,7 +147,7 @@ export default function Pagination({
               onKeyDown={handleJump}
               style={{ width: '2.75rem', flex: '0 0 2.75rem' }}
               placeholder={`${page}`}
-              aria-label="跳转页码"
+              aria-label={t('common.jumpPage')}
             />
             <span>/ {totalPages}</span>
           </label>

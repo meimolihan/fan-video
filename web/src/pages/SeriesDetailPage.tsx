@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { t } from '@/i18n'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { durations } from '@/lib/motion'
@@ -53,7 +54,7 @@ function episodeCode(episode: Media) {
 }
 
 function chooseSeriesPlayback(episodes: Media[], historyMap: Record<string, WatchHistory>): SeriesPlaybackChoice {
-  if (episodes.length === 0) return { episode: null, label: '播放' }
+  if (episodes.length === 0) return { episode: null, label: t('media.play') }
 
   const regularEpisodes = episodes.filter((episode) => episode.season_num > 0)
   const playbackOrder = regularEpisodes.length > 0 ? regularEpisodes : episodes
@@ -194,8 +195,8 @@ export default function SeriesDetailPage() {
 
   const seriesDetailTabs = [
     { value: 'episodes' as SeriesDetailTab, label: '内容', panelId: 'series-episodes', tabId: 'series-tab-episodes' },
-    { value: 'overview' as SeriesDetailTab, label: '简介', panelId: 'series-overview', tabId: 'series-tab-overview' },
-    { value: 'cast' as SeriesDetailTab, label: '演职人员', panelId: 'series-cast', tabId: 'series-tab-cast' },
+    { value: 'overview' as SeriesDetailTab, label: t('media.overview'), panelId: 'series-overview', tabId: 'series-tab-overview' },
+    { value: 'cast' as SeriesDetailTab, label: t('castGrid.title'), panelId: 'series-cast', tabId: 'series-tab-cast' },
   ].filter((tab) => (tab.value !== 'overview' || !hideOverview) && (tab.value !== 'cast' || !hideCast))
 
   useEffect(() => {
@@ -298,7 +299,7 @@ export default function SeriesDetailPage() {
         setIsFavorited(true)
       }
     } catch {
-      toast.error('收藏操作失败')
+      toast.error(t('mediaDetail.favoriteFailed'))
     }
   }
 
@@ -327,7 +328,7 @@ export default function SeriesDetailPage() {
     try {
       await adminApi.scrapeSeriesMetadata(id)
       await refreshSeriesDetail(id, true)
-      toast.success('元数据刷新成功')
+      toast.success(t('mediaDetail.refreshSuccess'))
     } catch (err) {
       toast.error(formatErrMsg(err, '元数据刷新失败'))
     } finally {
@@ -356,9 +357,9 @@ export default function SeriesDetailPage() {
       await adminApi.updateSeriesMetadata(id, editForm)
       await refreshSeriesDetail(id, true)
       setShowEditModal(false)
-      toast.success('元数据已更新')
+      toast.success(t('mediaDetail.editSuccess'))
     } catch {
-      toast.error('更新元数据失败')
+      toast.error(t('mediaDetail.editFailed'))
     }
   }
 
@@ -376,7 +377,7 @@ export default function SeriesDetailPage() {
 
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href)
-      .then(() => toast.success('链接已复制'))
+      .then(() => toast.success(t('hero.linkCopied')))
       .catch(() => {})
   }
 
@@ -445,15 +446,16 @@ export default function SeriesDetailPage() {
   return (
     <div className="nv-media-detail-page nv-series-detail-page relative -mx-4 -mt-6 sm:-mx-6 lg:-mx-8">
       <div className="nv-detail-local-toolbar">
-        <Button type="button" variant="ghost" size="sm" className="nv-detail-back-button" onClick={handleBack} aria-label="返回">
+        <Button type="button" variant="ghost" size="sm" className="nv-detail-back-button" onClick={handleBack} aria-label={t('common.back')}>
           <ChevronLeft size={15} aria-hidden="true" />
-          返回
+          
+          {t('common.back')}
         </Button>
 
         <div className="nv-detail-breadcrumb" title={`影视库 / 剧集 / ${series.title}`}>
-          <span>影视库</span>
+          <span>{t('nav.mediaLibrary')}</span>
           <span aria-hidden="true">/</span>
-          <span>剧集</span>
+          <span>{t('media.episode')}</span>
           <span aria-hidden="true">/</span>
           <strong>{series.title}</strong>
         </div>
@@ -464,7 +466,8 @@ export default function SeriesDetailPage() {
           <div className="nv-detail-admin-actions">
             <Button type="button" variant="ghost" size="sm" onClick={handleEditMetadata}>
               <Pencil size={14} aria-hidden="true" />
-              编辑元数据
+              
+              {t('hero.editMetadata')}
             </Button>
             <Button type="button" variant="ghost" size="sm" onClick={handleRefreshMetadata} disabled={scraping}>
               <RefreshCw size={14} className={scraping ? 'animate-spin' : undefined} aria-hidden="true" />
@@ -522,12 +525,12 @@ export default function SeriesDetailPage() {
                     {isLongOverview && (
                       <Button type="button" variant="ghost" size="sm" className="nv-series-overview-toggle" onClick={() => setOverviewExpanded((expanded) => !expanded)}>
                         {overviewExpanded ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
-                        {overviewExpanded ? '收起' : '展开全部'}
+                        {overviewExpanded ? t('mediaInfo.collapse') : t('mediaInfo.expandAll')}
                       </Button>
                     )}
                   </div>
                 ) : (
-                  <EmptyState className="nv-detail-tab-empty-state" icon={<FileText size={23} aria-hidden="true" />} title="暂无简介" description="当前剧集暂未提供剧情简介或相关文字信息。" />
+                  <EmptyState className="nv-detail-tab-empty-state" icon={<FileText size={23} aria-hidden="true" />} title={t('media.noOverview')} description="当前剧集暂未提供剧情简介或相关文字信息。" />
                 )}
               </section>
             )}
@@ -568,7 +571,7 @@ export default function SeriesDetailPage() {
           title="删除剧集"
           description="确定要删除此剧集合集及其所有剧集记录吗？"
           hint="此操作只从数据库移除记录，不会删除磁盘上的视频文件；重新扫描媒体库后可以恢复。"
-          confirmLabel="确认删除"
+          confirmLabel={t('mediaDetail.deleteConfirm')}
           onConfirm={handleDelete}
           onClose={() => setShowDeleteConfirm(false)}
           tone="danger"

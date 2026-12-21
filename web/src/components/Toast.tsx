@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback, useRef, useMemo } from 'react'
+import { t } from '@/i18n'
 import { X, CheckCircle2, AlertTriangle, Info, XCircle } from 'lucide-react'
 import { Button } from '@/components/design-system'
 
@@ -84,7 +85,7 @@ function ToastItem({ toast, onClose }: { toast: Toast; onClose: () => void }) {
     >
       {iconMap[toast.type]}
       <p className="min-w-0 flex-1 break-words text-xs leading-5 text-[var(--nv-text-secondary)]">{toast.message}</p>
-      <Button variant="ghost" size="sm" iconOnly onClick={onClose} className="shrink-0" aria-label="关闭通知">
+      <Button variant="ghost" size="sm" iconOnly onClick={onClose} className="shrink-0" aria-label={t('toast.closeNotify')}>
         <X size={13} aria-hidden="true" />
       </Button>
     </div>

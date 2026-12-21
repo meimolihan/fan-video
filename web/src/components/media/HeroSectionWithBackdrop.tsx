@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ComponentProps } from 'react'
+import { t } from '@/i18n'
 import { createPortal } from 'react-dom'
 import { Captions } from 'lucide-react'
 import { withToken } from '@/api/stream'
@@ -63,11 +64,11 @@ export default function HeroSectionWithBackdrop(props: HeroSectionWithBackdropPr
             size="lg"
             className="nv-detail-subtitle-action"
             onClick={() => setShowSubtitleManager(true)}
-            title="字幕"
+            title={t('player.subtitle')}
             aria-label="打开字幕菜单"
           >
             <Captions size={18} aria-hidden="true" />
-            <span>字幕</span>
+            <span>{t('player.subtitle')}</span>
           </Button>
         </span>,
         actionsHost,

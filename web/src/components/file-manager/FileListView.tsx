@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { t } from '@/i18n'
 import type { Media } from '@/types'
 import PosterImage from '@/components/PosterImage'
 import {
@@ -129,7 +130,7 @@ export default function FileListView({
       },
       {
         key: 'detail',
-        label: '查看详情',
+        label: t('home.viewDetail'),
         icon: <Eye size={14} />,
         onClick: () => onViewDetail(file),
       },
@@ -148,7 +149,7 @@ export default function FileListView({
       },
       {
         key: 'copy-path',
-        label: '复制文件路径',
+        label: t('hero.copyFilePath'),
         icon: <Copy size={14} />,
         divider: true,
         onClick: () => onCopyFilePath?.(file.file_path),
@@ -176,7 +177,7 @@ export default function FileListView({
       },
       {
         key: 'create',
-        label: '新建子文件夹',
+        label: t('common.newSubfolder'),
         icon: <FolderPlus size={14} />,
         divider: true,
         disabled: !onCreateSubFolder,
@@ -184,14 +185,14 @@ export default function FileListView({
       },
       {
         key: 'rename',
-        label: '重命名',
+        label: t('common.rename'),
         icon: <Pencil size={14} />,
         disabled: !onRenameSubFolder,
         onClick: () => onRenameSubFolder?.(folderPath),
       },
       {
         key: 'refresh',
-        label: '刷新',
+        label: t('common.refresh'),
         icon: <RefreshCw size={14} />,
         divider: true,
         disabled: !onRefreshSubFolder,
@@ -199,13 +200,13 @@ export default function FileListView({
       },
       {
         key: 'copy-path',
-        label: '复制路径',
+        label: t('common.copyPath'),
         icon: <Copy size={14} />,
         onClick: () => onCopyFolderPath?.(folderPath),
       },
       {
         key: 'delete',
-        label: '删除文件夹',
+        label: t('common.deleteFolder'),
         icon: <Trash2 size={14} />,
         danger: true,
         divider: true,
@@ -249,9 +250,9 @@ export default function FileListView({
 
   const renderScrapeBadge = (file: Media) => {
     if (hasMetadata(file)) {
-      return <Tag tone="success"><Check size={11} />有元数据</Tag>
+      return <Tag tone="success"><Check size={11} />{t('common.hasMetadata')}</Tag>
     }
-    return <Tag tone="warning"><AlertCircle size={11} />无元数据</Tag>
+    return <Tag tone="warning"><AlertCircle size={11} />{t('common.noMetadata')}</Tag>
   }
 
   const SubFolderCards = () => {
@@ -304,7 +305,7 @@ export default function FileListView({
                       type="button"
                       onClick={onToggleSelectAll}
                       className="rounded-[var(--nv-radius-sm)] p-1 text-[var(--nv-text-tertiary)] transition-colors duration-150 hover:bg-[var(--nv-fill-hover)] hover:text-[var(--nv-text-primary)]"
-                      aria-label={allCurrentFilesSelected ? '取消全选' : '全选当前页'}
+                      aria-label={allCurrentFilesSelected ? t('common.deselectAll') : '全选当前页'}
                       aria-pressed={allCurrentFilesSelected}
                     >
                       {allCurrentFilesSelected
@@ -312,13 +313,13 @@ export default function FileListView({
                         : <Square size={16} />}
                     </button>
                   </th>
-                  <th className="px-3 py-2.5 text-left font-medium">标题</th>
-                  <th className="hidden px-3 py-2.5 text-left font-medium md:table-cell">类型</th>
-                  <th className="hidden px-3 py-2.5 text-left font-medium lg:table-cell">年份</th>
-                  <th className="hidden px-3 py-2.5 text-left font-medium lg:table-cell">评分</th>
-                  <th className="hidden px-3 py-2.5 text-left font-medium xl:table-cell">大小</th>
-                  <th className="hidden px-3 py-2.5 text-left font-medium xl:table-cell">状态</th>
-                  <th className="px-3 py-2.5 text-right font-medium">操作</th>
+                  <th className="px-3 py-2.5 text-left font-medium">{t('common.title')}</th>
+                  <th className="hidden px-3 py-2.5 text-left font-medium md:table-cell">{t('library.type')}</th>
+                  <th className="hidden px-3 py-2.5 text-left font-medium lg:table-cell">{t('media.year')}</th>
+                  <th className="hidden px-3 py-2.5 text-left font-medium lg:table-cell">{t('media.rating')}</th>
+                  <th className="hidden px-3 py-2.5 text-left font-medium xl:table-cell">{t('common.size')}</th>
+                  <th className="hidden px-3 py-2.5 text-left font-medium xl:table-cell">{t('common.status')}</th>
+                  <th className="px-3 py-2.5 text-right font-medium">{t('common.operation')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -376,7 +377,7 @@ export default function FileListView({
                       <td className="hidden px-3 py-3 md:table-cell">
                         <Tag>
                           {file.media_type === 'movie' ? <Film size={12} /> : <Tv size={12} />}
-                          {file.media_type === 'movie' ? '视频' : '剧集'}
+                          {file.media_type === 'movie' ? t('media.movie') : t('media.episode')}
                         </Tag>
                       </td>
                       <td className="hidden px-3 py-3 text-[var(--nv-text-secondary)] lg:table-cell">{file.year || '-'}</td>
@@ -391,16 +392,16 @@ export default function FileListView({
                       <td className="hidden px-3 py-3 xl:table-cell">{renderScrapeBadge(file)}</td>
                       <td className="px-3 py-3 text-right">
                         <div className="flex items-center justify-end gap-0.5">
-                          <Button variant="ghost" size="sm" iconOnly onClick={() => onViewDetail(file)} title="查看详情" aria-label={`查看 ${file.title} 详情`}>
+                          <Button variant="ghost" size="sm" iconOnly onClick={() => onViewDetail(file)} title={t('home.viewDetail')} aria-label={`查看 ${file.title} 详情`}>
                             <Eye size={14} />
                           </Button>
-                          <Button variant="ghost" size="sm" iconOnly onClick={() => onEdit(file)} title="编辑" aria-label={`编辑 ${file.title}`}>
+                          <Button variant="ghost" size="sm" iconOnly onClick={() => onEdit(file)} title={t('common.edit')} aria-label={`编辑 ${file.title}`}>
                             <Edit3 size={14} />
                           </Button>
                           <Button variant="ghost" size="sm" iconOnly onClick={() => onRefreshArtwork(file.id)} title="刷新图片" aria-label={`刷新 ${file.title} 图片`}>
                             <Sparkles size={14} />
                           </Button>
-                          <Button variant="ghost" size="sm" iconOnly onClick={() => onDelete(file.id)} className="text-[var(--nv-text-tertiary)] hover:text-[var(--nv-status-danger)]" title="删除" aria-label={`删除 ${file.title}`}>
+                          <Button variant="ghost" size="sm" iconOnly onClick={() => onDelete(file.id)} className="text-[var(--nv-text-tertiary)] hover:text-[var(--nv-status-danger)]" title={t('common.delete')} aria-label={`删除 ${file.title}`}>
                             <Trash2 size={14} />
                           </Button>
                         </div>
@@ -451,7 +452,7 @@ export default function FileListView({
                       size="sm"
                       iconOnly
                       onClick={(event) => { event.stopPropagation(); onEdit(file) }}
-                      title="编辑"
+                      title={t('common.edit')}
                       aria-label={`编辑 ${file.title}`}
                     >
                       <Edit3 size={15} />
@@ -472,7 +473,7 @@ export default function FileListView({
                       iconOnly
                       onClick={(event) => { event.stopPropagation(); onDelete(file.id) }}
                       className="hover:text-[var(--nv-status-danger)]"
-                      title="删除"
+                      title={t('common.delete')}
                       aria-label={`删除 ${file.title}`}
                     >
                       <Trash2 size={15} />
@@ -490,7 +491,7 @@ export default function FileListView({
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--nv-text-tertiary)]">
                     <span>{file.year || '-'}</span>
                     {file.rating > 0 && <span className="text-[var(--nv-status-rating)]">★ {file.rating.toFixed(1)}</span>}
-                    <span>{file.media_type === 'movie' ? '视频' : '剧集'}</span>
+                    <span>{file.media_type === 'movie' ? t('media.movie') : t('media.episode')}</span>
                   </div>
                 </div>
               </article>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react'
+import { t } from '@/i18n'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { mediaApi, seriesApi, libraryApi, streamApi } from '@/api'
 import { useToast } from '@/components/Toast'
@@ -10,7 +11,7 @@ import MediaCard from '@/components/MediaCard'
 import VirtualGrid from '@/components/VirtualGrid'
 import Pagination from '@/components/Pagination'
 import { Button, EmptyState, SearchField, Select, Surface, Tag as SemanticTag } from '@/components/design-system'
-import { FilterChip, FilterGroup, MediaArtwork, MediaGrid } from '@/ui'
+import { FilterChip, FilterGroup, MediaArtwork, MediaGrid, NoArtworkPlaceholder } from '@/ui'
 import {
   X,
   Grid3X3,
@@ -390,11 +391,11 @@ export default function BrowsePage() {
 
   return (
     <div className={clsx('nv-section-stack')}>
-      <div className="nv-browse-type-tabs flex flex-wrap items-center gap-1 border-b border-[var(--nv-border-subtle)] pb-3" aria-label="媒体类型">
+      <div className="nv-browse-type-tabs flex flex-wrap items-center gap-1 border-b border-[var(--nv-border-subtle)] pb-3" aria-label={t('common.mediaType')}>
         {[
-          { key: '' as const, label: '全部', icon: Layers, value: stats.total },
-          { key: 'movie' as const, label: '视频', icon: Film, value: stats.movieCount },
-          { key: 'series' as const, label: '剧集', icon: Tv, value: stats.seriesCount },
+          { key: '' as const, label: t('common.all'), icon: Layers, value: stats.total },
+          { key: 'movie' as const, label: t('media.movie'), icon: Film, value: stats.movieCount },
+          { key: 'series' as const, label: t('media.episode'), icon: Tv, value: stats.seriesCount },
         ].map(({ key, label, icon: Icon, value }) => {
           const selected = mediaType === key
           return (
@@ -420,10 +421,10 @@ export default function BrowsePage() {
           <Select
             value={selectedLibrary}
             onChange={(event) => updateUrl({ lib: event.target.value || null })}
-            aria-label="媒体库"
+            aria-label={t('nav.libraries')}
             className="!w-auto min-w-28"
           >
-            <option value="">全部媒体库</option>
+            <option value="">{t('common.allLibraries')}</option>
             {visibleLibraries.map((library) => <option key={library.id} value={library.id}>{library.name}</option>)}
           </Select>
         )}
@@ -438,7 +439,8 @@ export default function BrowsePage() {
 
         <Button type="button" variant={showFilters || activeFilterCount > 0 ? 'secondary' : 'ghost'} size="sm" onClick={() => setShowFilters((value) => !value)} aria-expanded={showFilters}>
           <SlidersHorizontal size={14} aria-hidden="true" />
-          筛选
+          
+          {t('search.filter')}
           {activeFilterCount > 0 && <SemanticTag tone="brand">{activeFilterCount}</SemanticTag>}
         </Button>
 
@@ -463,26 +465,26 @@ export default function BrowsePage() {
           ) : (
             <>
               {allCountries.length > 0 && (
-                <FilterGroup icon={<Globe size={12} />} label="地区">
-                  <FilterChip selected={!selectedCountry} onClick={() => updateUrl({ country: null })}>全部</FilterChip>
+                <FilterGroup icon={<Globe size={12} />} label={t('common.region')}>
+                  <FilterChip selected={!selectedCountry} onClick={() => updateUrl({ country: null })}>{t('common.all')}</FilterChip>
                   {allCountries.map((country) => <FilterChip key={country} selected={selectedCountry === country} onClick={() => updateUrl({ country: selectedCountry === country ? null : country })}>{country}</FilterChip>)}
                 </FilterGroup>
               )}
             </>
           )}
-          <FilterGroup icon={<Calendar size={12} />} label="年份">
+          <FilterGroup icon={<Calendar size={12} />} label={t('media.year')}>
             {YEAR_RANGES.map((range) => (
               <FilterChip key={range.label} selected={yearRange.min === range.min && yearRange.max === range.max} onClick={() => updateUrl({ year_min: range.min > 0 ? String(range.min) : null, year_max: range.max > 0 ? String(range.max) : null })}>{range.label}</FilterChip>
             ))}
           </FilterGroup>
           {!serverPaginated && (
-            <FilterGroup icon={<Star size={12} />} label="最低评分">
+            <FilterGroup icon={<Star size={12} />} label={t('search.minRating')}>
               {RATING_OPTIONS.map((option) => <FilterChip key={option.value} selected={minRating === option.value} onClick={() => updateUrl({ rating: option.value > 0 ? String(option.value) : null })}>{option.label}</FilterChip>)}
             </FilterGroup>
           )}
           {activeFilterCount > 0 && (
             <div className="flex items-center justify-end border-t border-[var(--nv-border-subtle)] pt-2.5">
-              <Button type="button" variant="ghost" size="sm" onClick={clearAllFilters}><X size={13} />清除所有筛选</Button>
+              <Button type="button" variant="ghost" size="sm" onClick={clearAllFilters}><X size={13} />{t('search.clearFilters')}</Button>
             </div>
           )}
         </Surface>
@@ -490,7 +492,7 @@ export default function BrowsePage() {
 
       {hasSearchOrFilters && !serverPaginated && (
         <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--nv-text-tertiary)]" aria-live="polite">
-          <span>找到 <strong className="font-semibold text-[var(--nv-text-secondary)]">{filteredItems.length}</strong> 个结果</span>
+          <span>{t('search.found')} <strong className="font-semibold text-[var(--nv-text-secondary)]">{filteredItems.length}</strong>  {t('search.results2')}</span>
           <Button type="button" variant="ghost" size="sm" onClick={clearAllFilters}>清除</Button>
         </div>
       )}
@@ -509,7 +511,7 @@ export default function BrowsePage() {
           icon={<Film size={24} aria-hidden="true" />}
           title={hasSearchOrFilters ? '没有找到匹配的内容' : '影视库暂无内容'}
           description={hasSearchOrFilters ? '尝试调整筛选条件或使用其他关键词。' : '前往管理页面添加媒体库并扫描文件。'}
-          action={hasSearchOrFilters ? <Button type="button" variant="secondary" size="sm" onClick={clearAllFilters}>清除所有筛选</Button> : undefined}
+          action={hasSearchOrFilters ? <Button type="button" variant="secondary" size="sm" onClick={clearAllFilters}>{t('search.clearFilters')}</Button> : undefined}
         />
       ) : viewMode === 'grid' ? (
         <VirtualGrid
@@ -602,7 +604,7 @@ function BrowseListItem({ item }: { item: MixedItem }) {
         fallback={isSeries ? <Tv size={15} aria-hidden="true" /> : <Film size={15} aria-hidden="true" />}
       />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2"><h3 className="truncate text-xs font-medium text-[var(--nv-text-primary)]">{title}</h3>{isSeries && <SemanticTag>剧集</SemanticTag>}{!isSeries && item.type === 'episode' && media?.series?.title && <SemanticTag tone="quality" className="shrink-0">{media.series.title}</SemanticTag>}</div>
+        <div className="flex items-center gap-2"><h3 className="truncate text-xs font-medium text-[var(--nv-text-primary)]">{title}</h3>{isSeries && <SemanticTag>{t('media.episode')}</SemanticTag>}{!isSeries && item.type === 'episode' && media?.series?.title && <SemanticTag tone="quality" className="shrink-0">{media.series.title}</SemanticTag>}</div>
         <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[10px] text-[var(--nv-text-tertiary)]">
           {year > 0 && <span>{year}</span>}{country && <span>{country}</span>}{durationLabel && <span>{durationLabel}</span>}
         </div>
@@ -614,7 +616,7 @@ function BrowseListItem({ item }: { item: MixedItem }) {
           type="button"
           onClick={(event) => { event.preventDefault(); event.stopPropagation(); navigate(`/play/${media.id}`) }}
           aria-label={`播放 ${title}`}
-          title="立即播放"
+          title={t('home.playNow')}
           className="mr-2 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--nv-action-primary)] text-[var(--nv-text-on-brand)] transition-transform duration-150 hover:scale-110"
         >
           <Play size={13} fill="currentColor" aria-hidden="true" />
@@ -648,10 +650,7 @@ function PosterWallItem({ item }: { item: MixedItem }) {
         className="transition-[box-shadow,border-color] duration-200"
         imageClassName="transition-[filter] duration-200 group-hover:brightness-[.82]"
         fallback={(
-          <div className="flex flex-col items-center justify-center gap-2 text-[var(--nv-text-tertiary)]">
-            {isSeries ? <Tv size={22} aria-hidden="true" /> : <Film size={22} aria-hidden="true" />}
-            <span className="text-[9px]">暂无海报</span>
-          </div>
+          <NoArtworkPlaceholder icon={isSeries ? 'tv' : 'film'} size="sm" />
         )}
       >
         <div className="absolute inset-0 z-10 grid place-items-center bg-[var(--nv-bg-overlay)] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
@@ -660,7 +659,7 @@ function PosterWallItem({ item }: { item: MixedItem }) {
               type="button"
               onClick={(event) => { event.preventDefault(); event.stopPropagation(); navigate(`/play/${media.id}`) }}
               aria-label={`播放 ${title}`}
-              title="立即播放"
+              title={t('home.playNow')}
               className="grid h-[34px] w-[34px] place-items-center rounded-full bg-[var(--nv-action-primary)] text-[var(--nv-text-on-brand)] transition-transform duration-150 hover:scale-110"
             >
               <Play size={13} fill="currentColor" aria-hidden="true" />
@@ -670,7 +669,7 @@ function PosterWallItem({ item }: { item: MixedItem }) {
           )}
         </div>
         {rating > 0 && <SemanticTag tone="quality" className="absolute left-1.5 top-1.5 z-20"><Star size={9} fill="currentColor" />{rating.toFixed(1)}</SemanticTag>}
-        {isSeries && <SemanticTag tone="quality" className="absolute bottom-1.5 right-1.5 z-20">剧集</SemanticTag>}
+        {isSeries && <SemanticTag tone="quality" className="absolute bottom-1.5 right-1.5 z-20">{t('media.episode')}</SemanticTag>}
       </MediaArtwork>
       <p className="mt-1.5 truncate text-[11px] font-medium text-[var(--nv-text-primary)]">{title}</p>
     </Link>

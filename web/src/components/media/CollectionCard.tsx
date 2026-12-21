@@ -1,10 +1,11 @@
 import { ChevronRight, Layers } from 'lucide-react'
+import { t } from '@/i18n'
 import { Link, useNavigate } from 'react-router-dom'
 import clsx from 'clsx'
 import { streamApi } from '@/api'
 import type { MovieCollection } from '@/types'
 import { Button, Tag } from '@/components/design-system'
-import { MediaArtwork } from '@/ui'
+import { MediaArtwork, NoArtworkPlaceholder } from '@/ui'
 
 interface CollectionCardProps {
   collection: MovieCollection
@@ -30,10 +31,7 @@ function CollectionGridCard({ collection, className }: { collection: MovieCollec
         className="nv-media-card-poster"
         imageClassName="nv-media-card-image"
         fallback={(
-          <div className="flex flex-col items-center justify-center gap-2 text-[var(--nv-text-tertiary)]">
-            <Layers size={24} aria-hidden="true" />
-            <span className="text-[10px]">暂无海报</span>
-          </div>
+          <NoArtworkPlaceholder icon="layers" />
         )}
       >
         <Link
@@ -77,7 +75,7 @@ function CollectionGridCard({ collection, className }: { collection: MovieCollec
           {collection.file_count != null && collection.file_count > collection.media_count && (
             <>
               <span aria-hidden="true">·</span>
-              <span className="shrink-0">{collection.file_count} 文件</span>
+              <span className="shrink-0">{collection.file_count}  {t('common.file')}</span>
             </>
           )}
         </div>
@@ -109,7 +107,7 @@ function CollectionListCard({ collection }: { collection: MovieCollection }) {
           {collection.year_range && <span>{collection.year_range}</span>}
           <span><span className="text-[var(--nv-status-warning)] font-bold">{collection.media_count}</span> 部视频</span>
           {collection.file_count != null && collection.file_count > collection.media_count && (
-            <span>{collection.file_count} 文件</span>
+            <span>{collection.file_count}  {t('common.file')}</span>
           )}
         </div>
       </div>

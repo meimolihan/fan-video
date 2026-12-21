@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { t } from '@/i18n'
 import { adminApi, libraryApi } from '@/api'
 import type { Library, CreateLibraryRequest } from '@/types'
 import { getLibraryPaths } from '@/types'
@@ -33,11 +34,12 @@ import HighlightsGeneratePanel from '@/components/admin/HighlightsGeneratePanel'
 import HomeFeaturedPanel from '@/components/admin/HomeFeaturedPanel'
 import { invalidateMediaListCaches } from '@/utils/invalidateMediaCaches'
 
+// label 为 i18n key，渲染时通过 t() 解析
 const TYPE_CONFIG: Record<string, { label: string; icon: typeof Film }> = {
-  movie: { label: '视频', icon: Film },
-  tvshow: { label: '电视节目', icon: Tv },
-  mixed: { label: '混合影片', icon: Layers },
-  other: { label: '其他视频', icon: Video },
+  movie: { label: 'media.movie', icon: Film },
+  tvshow: { label: 'common.tvProgram', icon: Tv },
+  mixed: { label: 'common.mixedMovie', icon: Layers },
+  other: { label: 'common.otherVideo', icon: Video },
 }
 import { formatErrMsg } from '@/utils/error'
 
@@ -53,9 +55,10 @@ interface LibraryManagerProps {
 
 type MainScanStage = 'scanning' | 'scraping'
 
+// label/short 为 i18n key，使用处通过 t() 解析
 const MAIN_SCAN_STAGES: { id: MainScanStage; label: string; short: string }[] = [
-  { id: 'scanning', label: '入库进度', short: '入库' },
-  { id: 'scraping', label: '元数据刮削进度', short: '刮削' },
+  { id: 'scanning', label: 'stage.ingestProgress', short: 'stage.ingest' },
+  { id: 'scraping', label: 'stage.metadataScrapeProgress', short: 'stage.scrape' },
 ]
 
 function clampPercent(value: number) {
@@ -194,9 +197,9 @@ function LibraryManager({
       }
 
       const ok = await dialog.confirm({
-        title: '删除媒体库',
+        title: t('library.delete'),
         message: '确定删除此媒体库？关联的媒体记录、推荐快照和本地缓存也会被彻底清除。',
-        confirmText: '删除',
+        confirmText: t('common.delete'),
         variant: 'danger',
       })
       if (!ok) return
@@ -214,7 +217,7 @@ function LibraryManager({
         })
         toast.success('媒体库已删除，派生缓存将在后台继续回收')
       } catch (err) {
-        toast.error(formatErrMsg(err, '删除失败'))
+        toast.error(formatErrMsg(err, t('common.deleteFailed')))
       }
     } finally {
       deleteFlowRef.current.delete(id)
@@ -233,9 +236,9 @@ function LibraryManager({
 
     if (nextHidden) {
       const ok = await dialog.confirm({
-        title: '隐藏媒体库',
+        title: t('common.hideLibrary'),
         message: '隐藏后，该媒体库将不再出现在浏览、首页和搜索结果中，所有媒体记录、收藏与观看历史都会完整保留，可随时恢复显示。确定隐藏此媒体库？',
-        confirmText: '隐藏',
+        confirmText: t('common.hide'),
         variant: 'danger',
       })
       if (!ok) return
@@ -261,7 +264,7 @@ function LibraryManager({
   const handleReindex = async (id: string) => {
     if (deletingLibraries.has(id)) return
     const ok = await dialog.confirm({
-      title: '重建索引',
+      title: t('common.rebuildIndex'),
       message: (
         <div className="space-y-2">
           <p>此操作会<strong>删除该媒体库下所有数据库记录</strong>并从头重新扫描，以下数据将丢失且不可恢复：</p>
@@ -317,24 +320,26 @@ function LibraryManager({
   return (
     <>
       <AdminPanel
-        title="媒体库管理"
+        title={t('admin.tabLibrary')}
         description="管理媒体目录、内容类型和扫描索引状态。"
         icon={<HardDrive size={18} />}
         actions={(
           <>
-            <Button variant="secondary" size="sm" onClick={cycleSort} title={`排序: ${sortBy === 'name' ? '名称' : sortBy === 'type' ? '类型' : '创建时间'}`}>
+            <Button variant="secondary" size="sm" onClick={cycleSort} title={`排序: ${sortBy === 'name' ? t('library.name') : sortBy === 'type' ? t('library.type') : t('common.createdAt')}`}>
               <ArrowUpDown size={14} />
-              排序
+              
+              {t('search.sortBy')}
             </Button>
             {libraries.length > 0 && (
               <Button variant="secondary" size="sm" onClick={handleScanAll} loading={scanAllLoading}>
                 {scanAllLoading ? <RefreshCw size={14} className="animate-spin" /> : <ScanLine size={14} />}
-                {scanAllLoading ? '扫描中...' : '扫描全部'}
+                {scanAllLoading ? t('library.scanning') : t('common.scanAll')}
               </Button>
             )}
             <Button variant="primary" size="sm" onClick={() => setShowCreateModal(true)}>
               <FolderPlus size={15} />
-              新增媒体库
+              
+              {t('common.addLibrary')}
             </Button>
           </>
         )}
@@ -343,10 +348,10 @@ function LibraryManager({
         {libraries.length > 0 ? (
           <div className="overflow-visible">
             <div className="hidden grid-cols-[minmax(240px,2fr)_minmax(260px,2fr)_150px_172px] gap-4 border-b border-[var(--nv-border-subtle)] bg-[var(--nv-bg-surface-soft)] px-5 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--nv-text-tertiary)] lg:grid">
-              <SortHeader active={sortBy === 'name'} asc={sortAsc} onClick={() => toggleSort('name')}>媒体库</SortHeader>
-              <span>媒体文件夹</span>
-              <SortHeader active={sortBy === 'created'} asc={sortAsc} onClick={() => toggleSort('created')}>最近更新</SortHeader>
-              <span className="text-center">操作</span>
+              <SortHeader active={sortBy === 'name'} asc={sortAsc} onClick={() => toggleSort('name')}>{t('nav.libraries')}</SortHeader>
+              <span>{t('common.mediaFolder')}</span>
+              <SortHeader active={sortBy === 'created'} asc={sortAsc} onClick={() => toggleSort('created')}>{t('common.recentlyUpdated')}</SortHeader>
+              <span className="text-center">{t('common.operation')}</span>
             </div>
 
             {sortedLibraries.map((library, index) => (
@@ -372,12 +377,13 @@ function LibraryManager({
         ) : (
           <EmptyState
             icon={<FolderPlus size={28} />}
-            title="还没有媒体库"
+            title={t('common.noLibrary')}
             description="添加媒体库后系统将自动扫描并索引您的视频文件。"
             action={(
               <Button variant="primary" onClick={() => setShowCreateModal(true)}>
                 <FolderPlus size={16} />
-                新增媒体库
+                
+                {t('common.addLibrary')}
               </Button>
             )}
           />
@@ -467,7 +473,7 @@ function LibraryRow({
     ? 'scraping'
     : 'scanning'
   const activeStageIndex = MAIN_SCAN_STAGES.findIndex((stage) => stage.id === activeStage)
-  const stageLabel = MAIN_SCAN_STAGES[activeStageIndex]?.label || '入库进度'
+  const stageLabel = t(MAIN_SCAN_STAGES[activeStageIndex]?.label || 'stage.ingestProgress')
   const phaseCurrent = phase?.current || 0
   const phaseTotal = phase?.total || 0
   const stageProgress = activeStage === 'scraping'
@@ -497,19 +503,19 @@ function LibraryRow({
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-2">
               <h3 className={clsx('truncate text-sm font-semibold', library.hidden ? 'text-[var(--nv-text-secondary)]' : 'text-[var(--nv-text-primary)]')}>{library.name}</h3>
-              <span className="shrink-0"><Tag>{typeConfig.label}</Tag></span>
+              <span className="shrink-0"><Tag>{t(typeConfig.label)}</Tag></span>
               {library.hidden && (
-                <span className="shrink-0"><AdminStatus tone="neutral">已隐藏</AdminStatus></span>
+                <span className="shrink-0"><AdminStatus tone="neutral">{t('common.hidden')}</AdminStatus></span>
               )}
             </div>
             {isDeleting ? (
               <div className="mt-1 flex items-center gap-2">
-                <AdminStatus tone="active">删除中</AdminStatus>
+                <AdminStatus tone="active">{t('common.deleting')}</AdminStatus>
                 <span className="truncate text-xs text-[var(--nv-text-tertiary)]">正在清理媒体库索引</span>
               </div>
             ) : isScanning ? (
               <div className="mt-1 flex items-center gap-2">
-                <AdminStatus tone="active">进行中</AdminStatus>
+                <AdminStatus tone="active">{t('common.inProgress')}</AdminStatus>
                 <span className="truncate text-xs text-[var(--nv-text-tertiary)]">{stageLabel}</span>
               </div>
             ) : null}
@@ -527,13 +533,13 @@ function LibraryRow({
         </div>
 
         <div className="flex items-center gap-1 lg:justify-center">
-          <Button variant="ghost" size="sm" iconOnly onClick={onScan} disabled={isScanning || isDeleting} title={isDeleting ? '媒体库正在删除' : '扫描媒体文件'} aria-label="扫描媒体文件">
+          <Button variant="ghost" size="sm" iconOnly onClick={onScan} disabled={isScanning || isDeleting} title={isDeleting ? '媒体库正在删除' : t('common.scanMediaFiles')} aria-label={t('common.scanMediaFiles')}>
             <RefreshCw size={16} className={isScanning ? 'animate-spin text-[var(--nv-action-primary)]' : undefined} />
           </Button>
-          <Button variant="ghost" size="sm" iconOnly onClick={onEdit} disabled={isDeleting} title="编辑媒体库" aria-label="编辑媒体库">
+          <Button variant="ghost" size="sm" iconOnly onClick={onEdit} disabled={isDeleting} title={t('common.editLibrary')} aria-label={t('common.editLibrary')}>
             <Pencil size={16} />
           </Button>
-          <Button variant="ghost" size="sm" iconOnly onClick={onReindex} disabled={isScanning || isDeleting} title="重建索引" aria-label="重建索引">
+          <Button variant="ghost" size="sm" iconOnly onClick={onReindex} disabled={isScanning || isDeleting} title={t('common.rebuildIndex')} aria-label={t('common.rebuildIndex')}>
             <Database size={16} className={isScanning ? 'animate-pulse text-[var(--nv-action-primary)]' : undefined} />
           </Button>
           <Button
@@ -543,7 +549,7 @@ function LibraryRow({
             onClick={onToggleHidden}
             disabled={isScanning || isDeleting || isTogglingHidden}
             title={library.hidden ? '恢复显示媒体库' : isScanning ? '媒体库正在扫描，暂不可隐藏' : '隐藏媒体库（数据完整保留）'}
-            aria-label={library.hidden ? '恢复显示媒体库' : '隐藏媒体库'}
+            aria-label={library.hidden ? '恢复显示媒体库' : t('common.hideLibrary')}
           >
             {isTogglingHidden
               ? <RefreshCw size={16} className="animate-spin" />
@@ -557,8 +563,8 @@ function LibraryRow({
             iconOnly
             onClick={onDelete}
             disabled={isDeleting}
-            title={isDeleting ? '媒体库正在删除' : isScanning ? '媒体库正在扫描，点击可重新确认状态' : '删除媒体库'}
-            aria-label={isDeleting ? '正在删除媒体库' : '删除媒体库'}
+            title={isDeleting ? '媒体库正在删除' : isScanning ? '媒体库正在扫描，点击可重新确认状态' : t('library.delete')}
+            aria-label={isDeleting ? '正在删除媒体库' : t('library.delete')}
           >
             {isDeleting ? <RefreshCw size={16} className="animate-spin" /> : <Trash2 size={16} />}
           </Button>
@@ -582,10 +588,10 @@ function LibraryRow({
                   >
                     <div className="flex items-center justify-between gap-1">
                       <span className={clsx('truncate text-[11px] font-semibold', active ? 'text-[var(--nv-action-primary)]' : done ? 'text-[var(--nv-status-success)]' : 'text-[var(--nv-text-tertiary)]')}>
-                        {index + 1}. {stage.short}
+                        {index + 1}. {t(stage.short)}
                       </span>
                       <span className={clsx('text-[10px]', active ? 'text-[var(--nv-action-primary)]' : done ? 'text-[var(--nv-status-success)]' : 'text-[var(--nv-text-disabled)]')}>
-                        {done ? '完成' : active ? '进行中' : '等待'}
+                        {done ? t('common.done') : active ? t('common.inProgress') : t('common.waiting')}
                       </span>
                     </div>
                   </div>
@@ -605,7 +611,7 @@ function LibraryRow({
             <div className="mt-2 flex items-center justify-between gap-3">
               <span className="truncate text-[11px] text-[var(--nv-text-tertiary)]">{stageMessage}</span>
               {activeStage === 'scraping' && scrape && scrape.total > 0 && (
-                <span className="shrink-0 text-[11px] text-[var(--nv-text-secondary)]">成功 {scrape.success} · 失败 {scrape.failed}</span>
+                <span className="shrink-0 text-[11px] text-[var(--nv-text-secondary)]">{t('common.successState')} {scrape.success} · 失败 {scrape.failed}</span>
               )}
             </div>
           </div>

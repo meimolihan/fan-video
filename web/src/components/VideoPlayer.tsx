@@ -1,4 +1,5 @@
 import { useRef, useEffect, useCallback, useState } from 'react'
+import { t } from '@/i18n'
 import Hls from 'hls.js'
 import { usePlayerStore } from '@/stores/player'
 import { useAuthStore } from '@/stores/auth'
@@ -300,7 +301,7 @@ export default function VideoPlayer({
 
     userDisabledSubtitleRef.current = false
     let subtitleUrl = ''
-    let label = '字幕'
+    let label = t('player.subtitle')
     if (type === 'embedded') {
       const index = parseInt(id)
       subtitleUrl = subtitleApi.getExtractUrl(mediaId, index)
@@ -309,7 +310,7 @@ export default function VideoPlayer({
     } else if (type === 'external') {
       subtitleUrl = subtitleApi.getExternalUrl(id)
       const subtitle = externalSubs.find(item => item.path === id)
-      label = subtitle?.language || subtitle?.filename || '外挂字幕'
+      label = subtitle?.language || subtitle?.filename || t('subtitle.external')
     } else if (type === 'ai') {
       subtitleUrl = subtitleApi.getAISubtitleUrl(mediaId)
       label = 'AI 生成字幕'
@@ -457,7 +458,7 @@ export default function VideoPlayer({
           onRemuxFallback()
           return
         }
-        setLoadError(`播放失败: ${error?.message || '未知错误'}`)
+        setLoadError(`播放失败: ${error?.message || t('common.unknownError')}`)
       }, { once: true })
     } else if (Hls.isSupported()) {
       const hls = new Hls({
@@ -484,7 +485,7 @@ export default function VideoPlayer({
           bitrate: level.bitrate,
           height: level.height,
         }))
-        setQualities([{ index: -1, label: '自动' }, ...levels])
+        setQualities([{ index: -1, label: t('player.qualityAuto') }, ...levels])
         // 与 direct 路径同理：元素已离开文档（用户已退出播放页）时不自动播放
         if (!video.isConnected) return
         if (autoPlay) {
@@ -1025,7 +1026,7 @@ export default function VideoPlayer({
   const playbackLabel = isStrm
     ? 'STRM远程流'
     : mode === 'direct'
-      ? '直接播放'
+      ? t('hero.directPlay')
       : (mode === 'remux' || mode === 'smart_remux')
         ? 'Remux播放'
         : 'HLS转码'
@@ -1076,7 +1077,8 @@ export default function VideoPlayer({
             <p className="text-lg font-medium text-[var(--nv-player-danger)]">{loadError}</p>
             {onBack && (
               <button type="button" onClick={onBack} className="mt-5 rounded-[var(--nv-player-radius-control)] border border-[var(--nv-player-border)] bg-[var(--nv-player-surface-soft)] px-5 py-2.5 text-sm text-[var(--nv-player-text-primary)] transition-[background-color,border-color] hover:border-[var(--nv-player-border-hover)] hover:bg-[var(--nv-player-surface-hover)]">
-                返回
+                
+                {t('common.back')}
               </button>
             )}
           </div>
@@ -1152,10 +1154,12 @@ export default function VideoPlayer({
             </div>
             <div className="flex items-center gap-3">
               <button type="button" onClick={() => setNextCountdown(null)} className="rounded-[var(--nv-player-radius-control)] border border-[var(--nv-player-border)] bg-[var(--nv-player-surface-soft)] px-5 py-2.5 text-sm font-medium text-[var(--nv-player-text-secondary)] transition-colors hover:bg-[var(--nv-player-surface-hover)] hover:text-[var(--nv-player-text-primary)]">
-                取消
+                
+                {t('common.cancel')}
               </button>
               <button type="button" onClick={() => { setNextCountdown(null); onNext() }} className="rounded-[var(--nv-player-radius-control)] border border-[var(--nv-player-accent-border)] bg-[var(--nv-player-accent)] px-5 py-2.5 text-sm font-bold text-[var(--nv-text-on-brand)] transition-[background-color,transform] hover:bg-[var(--nv-action-primary-hover)] active:scale-[0.98]">
-                立即播放
+                
+                {t('home.playNow')}
               </button>
             </div>
           </div>
@@ -1176,7 +1180,7 @@ export default function VideoPlayer({
           type="button"
           className="absolute left-1/2 top-1/2 z-10 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--nv-player-accent-border)] bg-[var(--nv-player-accent-soft)] text-[var(--nv-player-text-primary)] shadow-[var(--nv-player-shadow)] backdrop-blur-xl transition-[background-color,border-color,transform] hover:bg-[var(--nv-player-accent-soft-hover)] active:scale-[0.98]"
           onClick={togglePlay}
-          aria-label="播放"
+          aria-label={t('media.play')}
         >
           <Play size={40} className="ml-1" fill="currentColor" aria-hidden="true" />
         </button>
@@ -1186,7 +1190,7 @@ export default function VideoPlayer({
         {title && (
           <div className="absolute left-4 top-4 z-20 flex max-w-[calc(100%-2rem)] items-center gap-3">
             {onBack && (
-              <button type="button" onClick={onBack} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--nv-player-border)] bg-[var(--nv-player-surface-soft)] text-[var(--nv-player-text-primary)] shadow-[var(--nv-shadow-card)] backdrop-blur-md transition-[background-color,border-color,transform] hover:border-[var(--nv-player-border-hover)] hover:bg-[var(--nv-player-surface-hover)] active:scale-[0.98]" aria-label="返回">
+              <button type="button" onClick={onBack} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--nv-player-border)] bg-[var(--nv-player-surface-soft)] text-[var(--nv-player-text-primary)] shadow-[var(--nv-shadow-card)] backdrop-blur-md transition-[background-color,border-color,transform] hover:border-[var(--nv-player-border-hover)] hover:bg-[var(--nv-player-surface-hover)] active:scale-[0.98]" aria-label={t('common.back')}>
                 <SkipBack size={18} aria-hidden="true" />
               </button>
             )}
@@ -1239,18 +1243,18 @@ export default function VideoPlayer({
         </div>
 
         <div className="flex items-center gap-1 text-[var(--nv-player-text-primary)]">
-          <button type="button" onClick={togglePlay} className={PLAYER_CONTROL_CLASS} aria-label={isPlaying ? '暂停' : '播放'}>{isPlaying ? <Pause size={22} aria-hidden="true" /> : <Play size={22} aria-hidden="true" />}</button>
+          <button type="button" onClick={togglePlay} className={PLAYER_CONTROL_CLASS} aria-label={isPlaying ? t('player.pause') : t('media.play')}>{isPlaying ? <Pause size={22} aria-hidden="true" /> : <Play size={22} aria-hidden="true" />}</button>
           <button type="button" onClick={() => seek(-10)} className={PLAYER_CONTROL_CLASS} aria-label="后退 10 秒"><SkipBack size={18} aria-hidden="true" /></button>
           <button type="button" onClick={() => seek(10)} className={PLAYER_CONTROL_CLASS} aria-label="前进 10 秒"><SkipForward size={18} aria-hidden="true" /></button>
 
           {onNext && (
-            <button type="button" onClick={() => { setNextCountdown(null); onNext() }} className={clsx(PLAYER_CONTROL_CLASS, 'gap-1 px-2')} title={nextTitle ? `下一个: ${nextTitle}` : '下一个'}>
+            <button type="button" onClick={() => { setNextCountdown(null); onNext() }} className={clsx(PLAYER_CONTROL_CLASS, 'gap-1 px-2')} title={nextTitle ? `下一个: ${nextTitle}` : t('media.next')}>
               <SkipForward size={16} aria-hidden="true" />
-              <span className="hidden text-xs sm:inline">下一个</span>
+              <span className="hidden text-xs sm:inline">{t('media.next')}</span>
             </button>
           )}
 
-          <button type="button" onClick={() => { if (videoRef.current) videoRef.current.muted = !videoRef.current.muted }} className={PLAYER_CONTROL_CLASS} aria-label={isMuted ? '取消静音' : '静音'}>
+          <button type="button" onClick={() => { if (videoRef.current) videoRef.current.muted = !videoRef.current.muted }} className={PLAYER_CONTROL_CLASS} aria-label={isMuted ? t('player.unmute') : t('player.mute')}>
             {isMuted || volume === 0 ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
           </button>
 
@@ -1264,7 +1268,7 @@ export default function VideoPlayer({
               onChange={handleVolumeChange}
               className="player-volume-slider w-20 cursor-pointer appearance-none"
               style={{ background: `linear-gradient(to right, var(--nv-player-accent) ${(isMuted ? 0 : volume) * 100}%, color-mix(in srgb, var(--nv-player-text-primary) 15%, transparent) ${(isMuted ? 0 : volume) * 100}%)` }}
-              aria-label="音量"
+              aria-label={t('player.volume')}
             />
           </div>
 
@@ -1287,7 +1291,7 @@ export default function VideoPlayer({
                 )}
                 {SPEED_OPTIONS.map((speed) => (
                   <button key={speed} type="button" onClick={() => changeSpeed(speed)} className={menuItemClass(speed === playbackRate)} role="menuitemradio" aria-checked={speed === playbackRate}>
-                    {speed === 1 ? '正常' : `${speed}x`}
+                    {speed === 1 ? t('player.speedNormal') : `${speed}x`}
                   </button>
                 ))}
                 <div className="col-span-2 px-2 pt-1 text-[10px] text-[var(--nv-player-text-faint)]">‹ / › 调速 · Backspace 恢复</div>
@@ -1303,7 +1307,7 @@ export default function VideoPlayer({
 
           {!isStrm && (
             <div className="relative">
-              <button type="button" onClick={() => openExclusive('subtitle')} className={clsx(PLAYER_CONTROL_CLASS, activeSubtitle && 'border border-[var(--nv-player-accent-border)] bg-[var(--nv-player-accent-soft)] text-[var(--nv-player-accent)]')} title="字幕" aria-expanded={showSubtitleMenu}>
+              <button type="button" onClick={() => openExclusive('subtitle')} className={clsx(PLAYER_CONTROL_CLASS, activeSubtitle && 'border border-[var(--nv-player-accent-border)] bg-[var(--nv-player-accent-soft)] text-[var(--nv-player-accent)]')} title={t('player.subtitle')} aria-expanded={showSubtitleMenu}>
                 <Subtitles size={18} aria-hidden="true" />
               </button>
               {showSubtitleMenu && (
@@ -1313,7 +1317,7 @@ export default function VideoPlayer({
                   {embeddedSubs.length > 0 && (
                     <>
                       <div className={PLAYER_DIVIDER} />
-                      <div className={PLAYER_MENU_LABEL}>内嵌字幕</div>
+                      <div className={PLAYER_MENU_LABEL}>{t('subtitle.embedded')}</div>
                       {embeddedSubs.map((sub) => (
                         <button
                           key={sub.index}
@@ -1329,7 +1333,7 @@ export default function VideoPlayer({
                           <span className="min-w-0 flex-1 truncate">{sub.title || sub.language || `轨道 ${sub.index}`}</span>
                           {sub.codec && <span className="text-xs text-[var(--nv-player-text-faint)]">[{sub.codec}]</span>}
                           {sub.bitmap && <span className="text-xs text-[var(--nv-player-danger)]">不可用</span>}
-                          {!sub.bitmap && sub.default && <Tag tone="brand">默认</Tag>}
+                          {!sub.bitmap && sub.default && <Tag tone="brand">{t('subtitle.defaultTrack')}</Tag>}
                         </button>
                       ))}
                     </>
@@ -1338,7 +1342,7 @@ export default function VideoPlayer({
                   {externalSubs.length > 0 && (
                     <>
                       <div className={PLAYER_DIVIDER} />
-                      <div className={PLAYER_MENU_LABEL}>外挂字幕</div>
+                      <div className={PLAYER_MENU_LABEL}>{t('subtitle.external')}</div>
                       {externalSubs.map((sub) => (
                         <button key={sub.path} type="button" onClick={() => { loadSubtitle('external', sub.path); setShowSubtitleMenu(false) }} className={menuItemClass(activeSubtitle === `external:${sub.path}`)}>
                           <span className="min-w-0 flex-1 truncate">{sub.language || sub.filename}</span>
@@ -1467,10 +1471,10 @@ export default function VideoPlayer({
 
           {qualities.length > 1 && (
             <div className="relative">
-              <button type="button" onClick={() => openExclusive('quality')} className={clsx(PLAYER_CONTROL_CLASS, showQuality && 'border border-[var(--nv-player-accent-border)] bg-[var(--nv-player-accent-soft)] text-[var(--nv-player-accent)]')} title="画质" aria-expanded={showQuality}><Settings size={18} aria-hidden="true" /></button>
+              <button type="button" onClick={() => openExclusive('quality')} className={clsx(PLAYER_CONTROL_CLASS, showQuality && 'border border-[var(--nv-player-accent-border)] bg-[var(--nv-player-accent-soft)] text-[var(--nv-player-accent)]')} title={t('player.quality')} aria-expanded={showQuality}><Settings size={18} aria-hidden="true" /></button>
               {showQuality && (
                 <div className={clsx(PLAYER_MENU_CLASS, 'min-w-[240px]')} role="menu">
-                  <div className={PLAYER_MENU_LABEL}>画质</div>
+                  <div className={PLAYER_MENU_LABEL}>{t('player.quality')}</div>
                   {qualities.map((quality) => (
                     <button key={quality.index} type="button" onClick={() => switchQuality(quality.index)} className={menuItemClass(quality.index === currentQuality)} role="menuitemradio" aria-checked={quality.index === currentQuality}>
                       <span className="flex-1">{quality.label}</span>
@@ -1499,14 +1503,14 @@ export default function VideoPlayer({
                 else video.requestPictureInPicture().catch(() => {})
               }}
               className={PLAYER_CONTROL_CLASS}
-              title="画中画"
-              aria-label="画中画"
+              title={t('player.pip')}
+              aria-label={t('player.pip')}
             >
               <PictureInPicture2 size={18} aria-hidden="true" />
             </button>
           )}
 
-          <button type="button" onClick={toggleFullscreen} className={PLAYER_CONTROL_CLASS} aria-label={isFullscreen ? '退出全屏' : '进入全屏'}>
+          <button type="button" onClick={toggleFullscreen} className={PLAYER_CONTROL_CLASS} aria-label={isFullscreen ? t('player.exitFullscreen') : '进入全屏'}>
             {isFullscreen ? <Minimize size={18} aria-hidden="true" /> : <Maximize size={18} aria-hidden="true" />}
           </button>
         </div>

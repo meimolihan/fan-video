@@ -1,0 +1,278 @@
+/* ==========================================================================
+ * 主题 Token 收敛层 —— 全站唯一权威来源
+ * ==========================================================================
+ *
+ * 【为什么有这一层】
+ * 同一个 --nv-* 令牌此前散落在 base.css / pages-theme.css / app-ui.css 三处
+ * 共 91 个主题级令牌、累计 100+ 次定义，且值互不一致（--nv-action-primary
+ * 一项就有 8 个不同值）。CSS 层叠按「加载顺序 + 文件内位置」决定胜负：
+ *   加载顺序 base.css → pages-theme.css → app-ui.css（main.tsx）
+ *   player.css / hero-section-backdrop.css 为组件级动态注入，不参与主题令牌
+ * 结果是同一份令牌表里藏着大量「看起来生效、实际早已被覆盖」的死定义，
+ * 改主题色时极易只改到其中一处，造成局部色偏。
+ *
+ * 本层位于 app-ui.css 末尾（最后加载、特异性同为 [data-theme="x"]），
+ * 因此是全站主题令牌的最终生效值，也是唯一需要修改的地方。
+ *
+ * 【本层做了什么】
+ * 1. 令牌值全部取自浏览器实测基线（getComputedStyle），非人工推导 ——
+ *    静态分析 CSS 层叠不可靠：实测发现 --nv-text-primary 的实际生效值
+ *    与按选择器顺序推算的结果不一致。
+ * 2. 消除「同值不同名」的语义重复，改用 var() 指向同一来源，例如：
+ *      --nv-border / --nv-border-default / --nv-glass-border 三者同值
+ *      --nv-bg-active 与 --nv-fill-active 同值
+ *      --nv-bg-hover / --nv-fill-subtle / --nv-bg-subtle / --nv-fill-hover 同值
+ *      --nv-bg-input 与 --nv-bg-control 同值
+ *      --nv-border-focus 与 --nv-action-primary 同值
+ *      --nv-color-on-primary 与 --nv-text-on-brand 同值
+ *    今后改一处即全站同步，不会再出现同义令牌各自漂移。
+ *
+ * 【语义边界（重要，勿随意互换）】
+ *   --nv-action-primary        实心按钮的「填充色」，配 --nv-text-on-brand 白字。
+ *                              深色背景上的品牌色「文字」请用 --nv-action-muted，
+ *                              两者实测对比度差异巨大（详见文件末尾的令牌误用说明）。
+ *   --nv-action-muted          品牌色前景文字（链接、弱化主操作）。
+ *   --nv-border-focus          聚焦描边，跟随主操作色。
+ *
+ * 【如何改主题色】
+ *   只改本层的对应令牌。前面三个文件里的同名定义为历史遗留，
+ *   已被层叠覆盖、不再生效；请勿再去修改它们，否则会误导后来者。
+ *   若确需清理死定义，需同时调整本层，避免中途出现半新半旧的混合状态。
+ * ========================================================================== */
+
+[data-theme="light"] {
+
+  /* ---- 品牌色阶 ---- */
+  --nv-brand-100: #e9e3ff;
+  --nv-brand-200: #d7cdff;
+  --nv-brand-300: #b9a9ff;
+  --nv-brand-400: #927dff;
+  --nv-brand-50: #f3f0ff;
+  --nv-brand-500: #7057f5;
+  --nv-brand-600: #6149df;
+  --nv-brand-700: #503bc1;
+  --nv-brand-800: #40309a;
+  --nv-brand-900: #302473;
+
+  /* ---- 背景层 ---- */
+  --nv-bg-active: var(--nv-fill-active);
+  --nv-bg-canvas: #f8f8fb;
+  --nv-bg-control: rgba(35,40,58,.035);
+  --nv-bg-elevated: #ffffff;
+  --nv-bg-hover: var(--nv-fill-hover);
+  --nv-bg-input: var(--nv-bg-control);
+  --nv-bg-overlay: rgba(19, 24, 39, .34);
+  --nv-bg-overlay-surface: #ffffff;
+  --nv-bg-poster: #eef0f5;
+  --nv-bg-subtle: var(--nv-fill-hover);
+  --nv-bg-surface: #ffffff;
+  --nv-bg-surface-soft: #f2f3f8;
+
+  /* ---- 表面与玻璃 ---- */
+  --nv-glass-border: var(--nv-border-default);
+  --nv-glass-elevated: rgba(255, 255, 255, .90);
+  --nv-glass-inner: rgba(255, 255, 255, .70);
+  --nv-glass-soft: rgba(255, 255, 255, .58);
+  --nv-glass-surface: rgba(255, 255, 255, .72);
+  --nv-surface-glass: rgba(255, 255, 255, .72);
+  --nv-surface-glass-strong: rgba(255, 255, 255, .90);
+  --nv-surface-overlay: rgba(255, 255, 255, .92);
+
+  /* ---- 文本 ---- */
+  --nv-color-on-primary: var(--nv-text-on-brand);
+  --nv-text-disabled: rgba(50, 59, 80, .30);
+  --nv-text-on-brand: #ffffff;
+  --nv-text-primary: #1a1d27;
+  --nv-text-secondary: rgba(31,35,49,.70);
+  --nv-text-tertiary: rgba(50,56,75,.72);
+
+  /* ---- 边框 ---- */
+  --nv-border: var(--nv-border-default);
+  --nv-border-default: rgba(52,60,82,.09);
+  --nv-border-focus: var(--nv-action-primary);
+  --nv-border-hover: rgba(75,81,112,.17);
+  --nv-border-strong: rgba(76, 83, 123, .26);
+  --nv-border-subtle: rgba(52,60,82,.06);
+
+  /* ---- 填充与交互 ---- */
+  --nv-fill-active: rgba(112,87,245,.10);
+  --nv-fill-hover: rgba(38,43,64,.05);
+  --nv-fill-subtle: var(--nv-fill-hover);
+
+  /* ---- 主操作色 ---- */
+  --nv-action-muted: #765ff1;
+  --nv-action-muted-hover: #654ee0;
+  --nv-action-primary: #7057f5;
+  --nv-action-primary-active: #6048df;
+  --nv-action-primary-hover: #6d56ef;
+
+  /* ---- 阴影 ---- */
+  --nv-shadow-brand: 0 10px 26px rgba(112, 87, 245, .22);
+  --nv-shadow-card: 0 8px 26px rgba(35, 42, 70, .075);
+  --nv-shadow-card-hover: 0 16px 38px rgba(35, 42, 70, .12);
+  --nv-shadow-elevated: 0 22px 54px rgba(35, 42, 70, .16);
+  --nv-shadow-focus: 0 0 0 3px rgba(111, 96, 204, .10);
+  --nv-shadow-primary: 0 12px 30px rgba(91, 83, 214, .16);
+
+  /* ---- 状态色 ---- */
+  --nv-status-danger: #e5893f;
+  --nv-status-info: #89a8c8;
+  --nv-status-rating: #e5c25f;
+  --nv-status-success: #7ec8a9;
+  --nv-status-warning: #e0b070;
+
+  /* ---- 环境光 ---- */
+  --nv-ambient-blue: transparent;
+  --nv-ambient-cyan: rgba(59, 130, 246, .09);
+  --nv-ambient-purple-soft: rgba(124, 58, 237, .08);
+
+  /* ---- 圆角 ---- */
+  --nv-radius-card: 15px;
+  --nv-radius-container: 18px;
+  --nv-radius-control: 12px;
+  --nv-radius-hero: 22px;
+  --nv-radius-modal: 20px;
+  --nv-radius-popover: 16px;
+
+  /* ---- 版式与布局 ---- */
+  --nv-content-max: 120rem;
+  --nv-content-wide-max: 120rem;
+  --nv-grid-column: 166px;
+  --nv-grid-gap-x: clamp(13px, 1vw, 18px);
+  --nv-grid-gap-y: clamp(20px, 1.8vw, 30px);
+  --nv-page-gutter: 16px;
+  --nv-rail-width: 0px;
+  --nv-section-gap: 26px;
+  --nv-sidebar-collapsed: 0px;
+  --nv-sidebar-expanded: 0px;
+  --nv-topbar-height: 58px;
+
+  /* ---- 英雄区遮罩 ---- */
+  --nv-hero-bottom-scrim: linear-gradient(0deg, #f7f8fc 0%, rgba(247, 248, 252, .78) 34%, transparent 86%);
+  --nv-hero-scrim: linear-gradient(90deg, rgba(247, 248, 252, .98) 0%, rgba(247, 248, 252, .88) 38%, rgba(247, 248, 252, .42) 70%, rgba(247, 248, 252, .06) 100%);
+
+  /* ---- 焦点环 ---- */
+  --nv-focus-ring: rgba(112, 87, 245, .34);
+}
+
+[data-theme="dark"] {
+
+  /* ---- 品牌色阶 ---- */
+  --nv-accent-blue: #5b7cff;
+  --nv-accent-cyan: #47d7e8;
+  --nv-accent-indigo: #7067ff;
+  --nv-accent-purple: #8a6bff;
+  --nv-brand-100: #e5dfff;
+  --nv-brand-200: #cbbfff;
+  --nv-brand-300: #ae9aff;
+  --nv-brand-400: #9077ff;
+  --nv-brand-50: #f2efff;
+  --nv-brand-500: #755cff;
+  --nv-brand-600: #6248ea;
+  --nv-brand-700: #5039c8;
+  --nv-brand-800: #3d2da0;
+  --nv-brand-900: #2d2276;
+
+  /* ---- 背景层 ---- */
+  --nv-bg-active: var(--nv-fill-active);
+  --nv-bg-canvas: #060812;
+  --nv-bg-canvas-deep: #050711;
+  --nv-bg-canvas-soft: #0b1020;
+  --nv-bg-control: rgba(14, 20, 38, .62);
+  --nv-bg-elevated: rgba(14, 20, 39, .82);
+  --nv-bg-hover: var(--nv-fill-hover);
+  --nv-bg-input: var(--nv-bg-control);
+  --nv-bg-interactive: rgba(18, 25, 47, .76);
+  --nv-bg-overlay: rgba(3, 7, 17, .82);
+  --nv-bg-overlay-surface: #23242b;
+  --nv-bg-poster: #0a1020;
+  --nv-bg-subtle: var(--nv-fill-hover);
+  --nv-bg-surface: rgba(15, 20, 35, .65);
+  --nv-bg-surface-soft: rgba(15, 20, 35, .52);
+
+  /* ---- 表面与玻璃 ---- */
+  --nv-glass-border: var(--nv-border-default);
+  --nv-glass-elevated: rgba(14, 20, 39, .82);
+  --nv-glass-inner: rgba(255, 255, 255, .045);
+  --nv-glass-soft: rgba(12, 17, 31, .54);
+  --nv-glass-surface: rgba(15, 20, 35, .65);
+  --nv-surface-glass: rgba(13, 24, 43, .72);
+  --nv-surface-glass-strong: rgba(15, 27, 48, .88);
+  --nv-surface-overlay: rgba(8, 16, 31, .88);
+
+  /* ---- 文本 ---- */
+  --nv-color-on-primary: var(--nv-text-on-brand);
+  --nv-text-disabled: rgba(215, 221, 246, .28);
+  --nv-text-on-brand: #ffffff;
+  --nv-text-primary: #f6f8ff;
+  --nv-text-secondary: rgba(232, 236, 255, .72);
+  --nv-text-tertiary: rgba(215, 221, 246, .56);
+
+  /* ---- 边框 ---- */
+  --nv-border: var(--nv-border-default);
+  --nv-border-default: rgba(178, 193, 255, .12);
+  --nv-border-focus: var(--nv-action-primary);
+  --nv-border-hover: rgba(128, 147, 255, .30);
+  --nv-border-strong: rgba(137, 151, 255, .46);
+  --nv-border-subtle: rgba(178, 193, 255, .075);
+
+  /* ---- 填充与交互 ---- */
+  --nv-fill-active: rgba(105, 118, 255, .12);
+  --nv-fill-hover: rgba(102, 120, 255, .075);
+  --nv-fill-subtle: var(--nv-fill-hover);
+
+  /* ---- 主操作色 ---- */
+  --nv-action-muted: #8795ff;
+  --nv-action-muted-hover: #9ba7ff;
+  --nv-action-primary: #5865f8;
+  --nv-action-primary-active: #4d58e0;
+  --nv-action-primary-hover: #6266e8;
+
+  /* ---- 阴影 ---- */
+  --nv-shadow-brand: 0 10px 28px rgba(98, 72, 234, .30);
+  --nv-shadow-card: 0 16px 42px rgba(0, 0, 0, .25);
+  --nv-shadow-card-hover: 0 24px 62px rgba(0, 0, 0, .40), 0 0 0 1px rgba(112, 128, 255, .14);
+  --nv-shadow-elevated: 0 28px 84px rgba(0, 0, 0, .48), 0 0 0 1px rgba(148, 166, 255, .07);
+  --nv-shadow-focus: 0 0 0 3px rgba(104, 117, 255, .16), 0 0 24px rgba(91, 124, 255, .10);
+  --nv-shadow-primary: 0 12px 32px rgba(82, 96, 238, .28), 0 0 24px rgba(71, 215, 232, .065);
+
+  /* ---- 状态色 ---- */
+  --nv-status-danger: #e5893f;
+  --nv-status-info: #89a8c8;
+  --nv-status-rating: #e5c25f;
+  --nv-status-success: #7ec8a9;
+  --nv-status-warning: #e0b070;
+
+  /* ---- 环境光 ---- */
+  --nv-ambient-blue: rgba(65, 113, 255, .105);
+  --nv-ambient-cyan: rgba(71, 215, 232, .08);
+  --nv-ambient-purple-soft: rgba(119, 92, 246, .09);
+
+  /* ---- 圆角 ---- */
+  --nv-radius-card: 15px;
+  --nv-radius-container: 18px;
+  --nv-radius-control: 12px;
+  --nv-radius-hero: 22px;
+  --nv-radius-modal: 20px;
+  --nv-radius-popover: 16px;
+
+  /* ---- 版式与布局 ---- */
+  --nv-content-max: 120rem;
+  --nv-content-wide-max: 120rem;
+  --nv-grid-column: 166px;
+  --nv-grid-gap-x: clamp(13px, 1vw, 18px);
+  --nv-grid-gap-y: clamp(20px, 1.8vw, 30px);
+  --nv-page-gutter: 16px;
+  --nv-rail-width: 0px;
+  --nv-section-gap: 26px;
+  --nv-sidebar-collapsed: 0px;
+  --nv-sidebar-expanded: 0px;
+  --nv-topbar-height: 58px;
+
+  /* ---- 英雄区遮罩 ---- */
+  --nv-hero-bottom-scrim: linear-gradient(0deg, #060812 0%, rgba(6,8,18,.90) 16%, rgba(6,8,18,.42) 40%, rgba(6,8,18,.06) 72%, transparent 100%);
+  --nv-hero-scrim: linear-gradient(90deg, rgba(6,8,18,.98) 0%, rgba(6,8,18,.90) 28%, rgba(7,10,22,.60) 52%, rgba(7,10,22,.20) 76%, rgba(6,8,18,.10) 100%);
+
+  /* ---- 焦点环 ---- */
+  --nv-focus-ring: rgba(112, 127, 255, .58);
+}

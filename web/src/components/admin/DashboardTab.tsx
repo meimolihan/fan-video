@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { t } from '@/i18n'
 import type { SystemInfo, SystemSettings } from '@/types'
 import type { ScanProgressData, ScrapeProgressData, TranscodeProgressData, ScanPhaseData } from '@/hooks/useWebSocket'
 import {
@@ -165,7 +166,7 @@ export default function DashboardTab({
       setSysSettingsMsg({ type: 'success', text: '系统设置已保存' })
       window.setTimeout(() => setSysSettingsMsg(null), 4000)
     } catch (error) {
-      setSysSettingsMsg({ type: 'error', text: formatErrMsg(error, '保存失败，请稍后重试') })
+      setSysSettingsMsg({ type: 'error', text: formatErrMsg(error, t('admin.tmdbSaveFailed')) })
     } finally {
       setSysSettingsSaving(false)
     }
@@ -344,7 +345,7 @@ export default function DashboardTab({
     <div className="space-y-6">
       {hasActiveProgress && (
         <AdminPanel
-          title="实时进度"
+          title={t('admin.quickNavRealtimeProgress')}
           description="扫描、刮削与转码任务的当前运行状态。"
           icon={<Loader2 size={18} className="animate-spin" />}
           bodyClassName="space-y-3"
@@ -392,7 +393,7 @@ export default function DashboardTab({
 
       {systemInfo && (
         <AdminPanel
-          title="系统状态"
+          title={t('admin.quickNavSystemStatus')}
           description="当前服务运行环境与资源概览。"
           icon={<Server size={18} />}
         >
@@ -409,7 +410,7 @@ export default function DashboardTab({
             />
             <MetricCard
               icon={<Server size={16} />}
-              label="版本"
+              label={t('common.version')}
               value={`v${systemInfo.version}`}
               detail={`Web v${webAppVersion} · ${systemInfo.go_version} / ${systemInfo.os}_${systemInfo.arch}`}
             />
@@ -418,7 +419,7 @@ export default function DashboardTab({
       )}
 
       <AdminPanel
-        title="系统设置"
+        title={t('admin.settings')}
         description="以下配置对所有媒体库统一生效；媒体库独立设置请在媒体库管理中调整。"
         icon={<Settings size={18} />}
         bodyClassName="space-y-0"
@@ -569,7 +570,7 @@ export default function DashboardTab({
           )}
           <Button variant="primary" onClick={handleSaveSettings} loading={sysSettingsSaving}>
             {sysSettingsSaving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
-            {sysSettingsSaving ? '保存中...' : '保存设置'}
+            {sysSettingsSaving ? t('admin.saving') : '保存设置'}
           </Button>
         </div>
       </AdminPanel>
@@ -636,7 +637,7 @@ export default function DashboardTab({
               disabled={mergeCandidatesLoading || mergeLoading}
             >
               {mergeCandidatesLoading && <Loader2 size={14} className="animate-spin" />}
-              {mergeCandidatesLoading ? '检测中...' : '检测可合并剧集'}
+              {mergeCandidatesLoading ? t('common.detecting') : '检测可合并剧集'}
             </Button>
             <Button
               variant="primary"
@@ -645,7 +646,7 @@ export default function DashboardTab({
               disabled={mergeLoading || mergeCandidatesLoading}
             >
               {mergeLoading ? <Loader2 size={14} className="animate-spin" /> : <Merge size={14} />}
-              {mergeLoading ? '合并中...' : '一键自动合并'}
+              {mergeLoading ? t('common.merging') : '一键自动合并'}
             </Button>
           </>
         )}
@@ -716,7 +717,7 @@ export default function DashboardTab({
               disabled={backupsLoading || backupCreating}
             >
               {backupsLoading ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
-              {backupsLoading ? '读取中...' : '刷新列表'}
+              {backupsLoading ? t('common.reading') : '刷新列表'}
             </Button>
             <Button
               variant="primary"
@@ -725,7 +726,7 @@ export default function DashboardTab({
               disabled={backupCreating || backupsLoading}
             >
               {backupCreating ? <Loader2 size={14} className="animate-spin" /> : <DatabaseBackup size={14} />}
-              {backupCreating ? '备份中...' : '立即备份'}
+              {backupCreating ? t('common.backingUp') : '立即备份'}
             </Button>
           </>
         )}
@@ -745,10 +746,10 @@ export default function DashboardTab({
                 <thead className="bg-[var(--nv-bg-surface-soft)] text-left text-xs text-[var(--nv-text-tertiary)]">
                   <tr>
                     <th className="px-4 py-3 font-semibold">备份文件</th>
-                    <th className="px-4 py-3 text-center font-semibold">版本</th>
-                    <th className="px-4 py-3 text-right font-semibold">大小</th>
-                    <th className="px-4 py-3 font-semibold">创建时间</th>
-                    <th className="px-4 py-3 text-right font-semibold">操作</th>
+                    <th className="px-4 py-3 text-center font-semibold">{t('common.version')}</th>
+                    <th className="px-4 py-3 text-right font-semibold">{t('common.size')}</th>
+                    <th className="px-4 py-3 font-semibold">{t('common.createdAt')}</th>
+                    <th className="px-4 py-3 text-right font-semibold">{t('common.operation')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -770,7 +771,8 @@ export default function DashboardTab({
                             onClick={() => handleDownloadBackup(backup.name)}
                           >
                             <Download size={13} />
-                            下载
+                            
+                            {t('common.download')}
                           </Button>
                           <Button
                             variant="secondary"
@@ -787,7 +789,8 @@ export default function DashboardTab({
                             onClick={() => handleDeleteBackup(backup.name)}
                           >
                             <Trash2 size={13} />
-                            删除
+                            
+                            {t('common.delete')}
                           </Button>
                         </div>
                       </td>
@@ -838,7 +841,7 @@ export default function DashboardTab({
                     <tr>
                       <th className="px-3 py-2 text-left font-semibold">数据类型</th>
                       <th className="px-3 py-2 text-right font-semibold">清理条数</th>
-                      <th className="px-3 py-2 text-center font-semibold">状态</th>
+                      <th className="px-3 py-2 text-center font-semibold">{t('common.status')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -848,7 +851,7 @@ export default function DashboardTab({
                         <td className="px-3 py-2 text-right font-mono text-[var(--nv-text-secondary)]">{detail.cleared}</td>
                         <td className="px-3 py-2 text-center">
                           <Tag tone={detail.status === 'success' ? 'success' : 'danger'} title={detail.message}>
-                            {detail.status === 'success' ? '成功' : '失败'}
+                            {detail.status === 'success' ? t('common.successState') : t('common.failed')}
                           </Tag>
                         </td>
                       </tr>
@@ -859,8 +862,8 @@ export default function DashboardTab({
             )}
 
             <div className="flex flex-wrap gap-2">
-              <Tag tone="success">成功 {clearResult.success_count} 项</Tag>
-              {clearResult.error_count > 0 && <Tag tone="danger">失败 {clearResult.error_count} 项</Tag>}
+              <Tag tone="success">{t('common.successState')} {clearResult.success_count} 项</Tag>
+              {clearResult.error_count > 0 && <Tag tone="danger">{t('common.failed')} {clearResult.error_count} 项</Tag>}
               <Tag>共清理 {clearResult.total_cleared} 条记录</Tag>
             </div>
           </div>
@@ -902,7 +905,8 @@ export default function DashboardTab({
           </div>
           <div>
             <label htmlFor="clear-confirm" className="mb-2 block text-xs font-semibold text-[var(--nv-text-secondary)]">
-              请输入 <span className="text-[var(--nv-status-danger)]">彻底清空</span> 以确认
+              
+              {t('common.pleaseInput')} <span className="text-[var(--nv-status-danger)]">彻底清空</span> 以确认
             </label>
             <Input
               id="clear-confirm"
@@ -924,7 +928,8 @@ export default function DashboardTab({
             }}
             disabled={clearLoading}
           >
-            取消
+            
+            {t('common.cancel')}
           </Button>
           <Button
             variant="danger"
@@ -982,7 +987,8 @@ export default function DashboardTab({
           </div>
           <div>
             <label htmlFor="restore-confirm" className="mb-2 block text-xs font-semibold text-[var(--nv-text-secondary)]">
-              请输入 <span className="text-[var(--nv-status-danger)]">确认还原</span> 以确认
+              
+              {t('common.pleaseInput')} <span className="text-[var(--nv-status-danger)]">确认还原</span> 以确认
             </label>
             <Input
               id="restore-confirm"
@@ -1004,7 +1010,8 @@ export default function DashboardTab({
             }}
             disabled={restoreLoading}
           >
-            取消
+            
+            {t('common.cancel')}
           </Button>
           <Button
             variant="danger"
@@ -1088,7 +1095,7 @@ function MetricCard({
       </div>
       <div className="mt-2 flex items-center gap-2">
         <p className="text-lg font-bold text-[var(--nv-text-primary)]">{value}</p>
-        {status && <Tag tone={status}>{status === 'success' ? '可用' : 'CPU'}</Tag>}
+        {status && <Tag tone={status}>{status === 'success' ? t('common.available') : 'CPU'}</Tag>}
       </div>
       {detail && <p className="mt-1 text-xs leading-5 text-[var(--nv-text-tertiary)]">{detail}</p>}
     </div>

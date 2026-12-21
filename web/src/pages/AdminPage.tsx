@@ -25,7 +25,7 @@ import StorageTab from '@/components/admin/StorageTab'
 import UsersTab from '@/components/admin/UsersTab'
 import { AdminPageHeader, AdminStatus } from '@/components/admin/AdminPrimitives'
 import { SearchField } from '@/components/design-system'
-import { useTranslation } from '@/i18n'
+import {useTranslation} from '@/i18n'
 
 const TABS = [
   { id: 'dashboard', labelKey: 'admin.tabDashboard', icon: LayoutDashboard, shortLabelKey: 'admin.shortDashboard' },

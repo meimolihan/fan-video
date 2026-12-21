@@ -1,0 +1,124 @@
+/* ==========================================================================
+ * 无图占位（NoArtworkPlaceholder）
+ * ==========================================================================
+ * 统一 MediaCard / CollectionCard / CollectionMovieBrowser / BrowsePage 四处
+ * 的「暂无海报」占位视觉。结构为三层：顶部主色光晕 + 玻璃徽记 + 弱化文字。
+ * 全部走 --nv-* 令牌，light / dark 双主题自动适配。
+ * ========================================================================== */
+
+.nv-no-artwork {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+}
+
+/* 顶部主色光晕：让占位与品牌色同源，网格里成片出现时不显突兀 */
+.nv-no-artwork__glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 78% at 50% 0%,
+      color-mix(in srgb, var(--nv-brand-500) 18%, transparent) 0%,
+      transparent 62%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--nv-bg-elevated) 30%, transparent) 0%,
+      transparent 58%);
+  opacity: .9;
+}
+
+/* 玻璃徽记：为图标提供承载体，避免裸图标漂浮在空白里 */
+.nv-no-artwork__mark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  color: var(--nv-text-tertiary);
+  background: color-mix(in srgb, var(--nv-bg-elevated) 62%, transparent);
+  border: 1px solid var(--nv-border-subtle);
+  box-shadow: var(--nv-shadow-card);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: transform .22s ease, color .22s ease, border-color .22s ease;
+}
+
+.nv-no-artwork__label {
+  position: relative;
+  z-index: 1;
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: .04em;
+  color: var(--nv-text-tertiary);
+  opacity: .92;
+}
+
+/* 紧凑网格（BrowsePage 小卡）：缩小徽记与文字 */
+.nv-no-artwork--sm {
+  gap: 6px;
+}
+
+.nv-no-artwork--sm .nv-no-artwork__mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+.nv-no-artwork--sm .nv-no-artwork__label {
+  font-size: 9px;
+}
+
+/* 卡片 hover：徽记轻微上浮并提亮，给出明确的交互反馈 */
+.nv-media-card:hover .nv-no-artwork__mark,
+.nv-media-card:focus-within .nv-no-artwork__mark {
+  transform: translateY(-1px) scale(1.04);
+  color: var(--nv-text-secondary);
+  border-color: var(--nv-border-hover);
+}
+
+.nv-browse-poster-card:hover .nv-no-artwork__mark,
+.nv-browse-poster-card:focus-within .nv-no-artwork__mark {
+  transform: translateY(-1px) scale(1.04);
+  color: var(--nv-text-secondary);
+  border-color: var(--nv-border-hover);
+}
+
+/* 浅色主题：光晕压低，避免在白底上显脏 */
+[data-theme="light"] .nv-no-artwork__glow {
+  background:
+    radial-gradient(120% 78% at 50% 0%,
+      color-mix(in srgb, var(--nv-brand-500) 13%, transparent) 0%,
+      transparent 62%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--nv-bg-elevated) 22%, transparent) 0%,
+      transparent 58%);
+}
+
+[data-theme="light"] .nv-no-artwork__mark {
+  background: color-mix(in srgb, var(--nv-bg-elevated) 78%, transparent);
+  border-color: var(--nv-border-subtle);
+  box-shadow: 0 4px 14px rgba(35, 42, 70, .06);
+}
+
+/* 降低动效偏好：关闭徽记位移 */
+@media (prefers-reduced-motion: reduce) {
+  .nv-no-artwork__mark {
+    transition: none;
+  }
+
+  .nv-media-card:hover .nv-no-artwork__mark,
+  .nv-media-card:focus-within .nv-no-artwork__mark,
+  .nv-browse-poster-card:hover .nv-no-artwork__mark,
+  .nv-browse-poster-card:focus-within .nv-no-artwork__mark {
+    transform: none;
+  }
+}

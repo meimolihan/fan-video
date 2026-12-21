@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { t } from '@/i18n'
 import { CheckCircle2, Clapperboard, Database, Play, Tv2 } from 'lucide-react'
 import type { Media, Series, WatchHistory } from '@/types'
 import { buttonClassName } from '@/components/design-system'
@@ -34,10 +35,10 @@ export default function SeriesDetailSidebar({ series, episodes, historyMap, play
   return (
     <aside className="nv-series-detail-sidebar" aria-label="剧集状态与信息">
       <section className="nv-series-sidebar-card nv-series-progress-card">
-        <div className="nv-series-sidebar-eyebrow"><Clapperboard size={12} aria-hidden="true" /> 观看进度</div>
+        <div className="nv-series-sidebar-eyebrow"><Clapperboard size={12} aria-hidden="true" />  {t('sync.syncProgress')}</div>
         <div className="nv-series-sidebar-heading-row">
           <div>
-            <h2>观看进度</h2>
+            <h2>{t('sync.syncProgress')}</h2>
             <p>{episodes.length > 0 ? `已看 ${watchedCount} / ${episodes.length}` : '暂无可播放视频'}</p>
           </div>
           <span className="nv-series-progress-value">{progress}%</span>
@@ -46,7 +47,7 @@ export default function SeriesDetailSidebar({ series, episodes, historyMap, play
           <span style={{ width: `${progress}%` }} />
         </div>
         <div className="nv-series-progress-meta">
-          <span>当前 {episodeCode(playEpisode)}</span>
+          <span>{t('common.current')} {episodeCode(playEpisode)}</span>
           {inProgressCount > 0 && <span>{inProgressCount} 个进行中</span>}
         </div>
         {playEpisode && (
@@ -58,13 +59,13 @@ export default function SeriesDetailSidebar({ series, episodes, historyMap, play
       </section>
 
       <section className="nv-series-sidebar-card">
-        <div className="nv-series-sidebar-eyebrow"><Tv2 size={12} aria-hidden="true" /> 系列信息</div>
-        <h2>系列信息</h2>
+        <div className="nv-series-sidebar-eyebrow"><Tv2 size={12} aria-hidden="true" />  {t('media.seriesInfo')}</div>
+        <h2>{t('media.seriesInfo')}</h2>
         <dl className="nv-series-sidebar-facts">
           <div><dt>内容数</dt><dd><span className="text-[var(--nv-status-warning)] font-bold">{series.episode_count || episodes.length || 0}</span> 项</dd></div>
-          {series.year > 0 && <div><dt>年份</dt><dd>{series.year}</dd></div>}
-          {series.country && <div><dt>地区</dt><dd>{series.country}</dd></div>}
-          {series.language && <div><dt>语言</dt><dd>{series.language}</dd></div>}
+          {series.year > 0 && <div><dt>{t('media.year')}</dt><dd>{series.year}</dd></div>}
+          {series.country && <div><dt>{t('common.region')}</dt><dd>{series.country}</dd></div>}
+          {series.language && <div><dt>{t('nav.language')}</dt><dd>{series.language}</dd></div>}
           {series.studio && <div><dt>制作</dt><dd title={series.studio}>{series.studio}</dd></div>}
         </dl>
       </section>
@@ -81,7 +82,7 @@ export default function SeriesDetailSidebar({ series, episodes, historyMap, play
             )}
             {series.douban_id && (
               <a href={`https://movie.douban.com/subject/${series.douban_id}/`} target="_blank" rel="noopener noreferrer">
-                <span>豆瓣</span><strong>#{series.douban_id}</strong>
+                <span>{t('mediaDetail.doubanLabel')}</span><strong>#{series.douban_id}</strong>
               </a>
             )}
             {series.bangumi_id > 0 && (

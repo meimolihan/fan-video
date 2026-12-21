@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, ReactNode } from 'react'
+import { t } from '@/i18n'
 import clsx from 'clsx'
 import {
   CheckCircle2,
@@ -304,7 +305,7 @@ export function Toast({ ok, msg, onDismiss }: ToastProps) {
           size="sm"
           iconOnly
           onClick={onDismiss}
-          aria-label="关闭"
+          aria-label={t('common.close')}
           className="-mr-1 -mt-1"
         >
           <X size={14} />
@@ -459,7 +460,7 @@ export function EyeToggle({ visible, onToggle }: { visible: boolean; onToggle: (
       iconOnly
       onClick={onToggle}
       tabIndex={-1}
-      aria-label={visible ? '隐藏' : '显示'}
+      aria-label={visible ? t('common.hide') : t('common.show')}
     >
       {visible ? <EyeOff size={15} /> : <Eye size={15} />}
     </Button>

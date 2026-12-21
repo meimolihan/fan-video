@@ -1,4 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react'
+import { t } from '@/i18n'
 import { adminApi } from '@/api'
 import { useToast } from '@/components/Toast'
 import { Check, Image as ImageIcon, Link2, Loader2, Upload } from 'lucide-react'
@@ -85,7 +86,7 @@ export default function EditMetadataModal({
       } else {
         return
       }
-      toast.success(`${imageTab === 'poster' ? '海报' : '背景图'}已更新`)
+      toast.success(`${imageTab === 'poster' ? t('common.poster') : t('common.backdrop')}已更新`)
       resetImageMode()
     } catch (error) {
       toast.error(formatErrMsg(error, '图片更新失败'))
@@ -97,9 +98,9 @@ export default function EditMetadataModal({
   const setField = (key: string, value: unknown) => setEditForm({ ...editForm, [key]: value })
 
   return (
-    <Modal onClose={onClose} size="lg" ariaLabel="编辑元数据" closeOnBackdrop={!imageUploading}>
+    <Modal onClose={onClose} size="lg" ariaLabel={t('hero.editMetadata')} closeOnBackdrop={!imageUploading}>
       <ModalHeader
-        title="编辑元数据"
+        title={t('hero.editMetadata')}
         description="修改展示信息与海报、背景图。图片更新会立即写入当前条目。"
         icon={<ImageIcon size={18} aria-hidden="true" />}
         onClose={onClose}
@@ -129,7 +130,7 @@ export default function EditMetadataModal({
                   )}
                   aria-pressed={imageTab === tab}
                 >
-                  {tab === 'poster' ? '海报' : '背景图'}
+                  {tab === 'poster' ? t('common.poster') : t('common.backdrop')}
                 </button>
               ))}
             </div>
@@ -174,7 +175,7 @@ export default function EditMetadataModal({
                     {selectedFile ? `已选择：${selectedFile.name}` : '点击选择图片文件'}
                   </button>
                   <div className="flex gap-2">
-                    <Button type="button" variant="ghost" size="sm" onClick={resetImageMode}>取消</Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={resetImageMode}>{t('common.cancel')}</Button>
                     {selectedFile && (
                       <Button type="button" variant="primary" size="sm" onClick={handleApplyImage} loading={imageUploading}>
                         {imageUploading ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
@@ -194,7 +195,7 @@ export default function EditMetadataModal({
                     autoFocus
                   />
                   <div className="flex gap-2">
-                    <Button type="button" variant="ghost" size="sm" onClick={resetImageMode}>取消</Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={resetImageMode}>{t('common.cancel')}</Button>
                     {imageUrl.trim() && (
                       <Button type="button" variant="primary" size="sm" onClick={handleApplyImage} loading={imageUploading}>
                         {imageUploading ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
@@ -216,20 +217,20 @@ export default function EditMetadataModal({
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="标题"><Input value={editForm.title || ''} onChange={(event) => setField('title', event.target.value)} /></Field>
-            <Field label="原始标题"><Input value={editForm.orig_title || ''} onChange={(event) => setField('orig_title', event.target.value)} /></Field>
+            <Field label={t('common.title')}><Input value={editForm.title || ''} onChange={(event) => setField('title', event.target.value)} /></Field>
+            <Field label={t('common.originalTitle')}><Input value={editForm.orig_title || ''} onChange={(event) => setField('orig_title', event.target.value)} /></Field>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="年份">
+            <Field label={t('media.year')}>
               <Input type="number" value={editForm.year || ''} onChange={(event) => setField('year', parseInt(event.target.value) || 0)} />
             </Field>
-            <Field label="评分">
+            <Field label={t('media.rating')}>
               <Input type="number" step="0.1" min="0" max="10" value={editForm.rating || ''} onChange={(event) => setField('rating', parseFloat(event.target.value) || 0)} />
             </Field>
           </div>
 
-          <Field label="简介">
+          <Field label={t('media.overview')}>
             <textarea
               value={editForm.overview || ''}
               onChange={(event) => setField('overview', event.target.value)}
@@ -243,8 +244,8 @@ export default function EditMetadataModal({
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="国家 / 地区"><Input value={editForm.country || ''} onChange={(event) => setField('country', event.target.value)} /></Field>
-            <Field label="语言"><Input value={editForm.language || ''} onChange={(event) => setField('language', event.target.value)} /></Field>
+            <Field label={t('common.countryRegion')}><Input value={editForm.country || ''} onChange={(event) => setField('country', event.target.value)} /></Field>
+            <Field label={t('nav.language')}><Input value={editForm.language || ''} onChange={(event) => setField('language', event.target.value)} /></Field>
           </div>
 
           <Field label="出品公司"><Input value={editForm.studio || ''} onChange={(event) => setField('studio', event.target.value)} /></Field>
@@ -252,8 +253,8 @@ export default function EditMetadataModal({
       </ModalBody>
 
       <ModalFooter>
-        <Button type="button" variant="secondary" onClick={onClose}>取消</Button>
-        <Button type="button" variant="primary" onClick={onSave}>保存</Button>
+        <Button type="button" variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
+        <Button type="button" variant="primary" onClick={onSave}>{t('common.save')}</Button>
       </ModalFooter>
     </Modal>
   )

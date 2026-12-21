@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { t } from '@/i18n'
 import { useNavigate } from 'react-router-dom'
 import { ChevronRight, ChevronUp, Clapperboard, Clock3, Download, Loader2, MonitorPlay, Play, RefreshCw, Sparkles, Trash2 } from 'lucide-react'
 import { Button, EmptyState } from '@/components/design-system'
@@ -353,7 +354,7 @@ export default function MediaHighlightsPanel({ mediaId, isAdmin }: MediaHighligh
         icon={<Clapperboard size={23} aria-hidden="true" />}
         title="暂无精彩片段"
         description={task?.status === 'failed'
-          ? `上次分析失败：${task.error || '未知错误'}`
+          ? `上次分析失败：${task.error || t('common.unknownError')}`
           : task?.status === 'interrupted'
             ? '上次分析因服务重启而中断，可以重新生成。'
             : '当前媒体尚未生成精彩片段。系统会优先交给可用客户端计算；自动模式下没有客户端时再由服务端 Sparse V2 兜底。'}
@@ -377,7 +378,7 @@ export default function MediaHighlightsPanel({ mediaId, isAdmin }: MediaHighligh
     <div ref={sectionRef} className="nv-highlights-panel space-y-4">
       <div className="nv-highlights-header flex items-center justify-between gap-3">
         <div className="flex items-baseline gap-2">
-          <h2 className="text-lg font-semibold text-[var(--nv-text-primary)]">精彩片段</h2>
+          <h2 className="text-lg font-semibold text-[var(--nv-text-primary)]">{t('ai.highlights')}</h2>
           <span className="text-xs text-[var(--nv-text-tertiary)]">{orderedHighlights.length} 个</span>
         </div>
 
@@ -408,7 +409,7 @@ export default function MediaHighlightsPanel({ mediaId, isAdmin }: MediaHighligh
               aria-expanded={expanded}
               onClick={() => setExpanded((value) => !value)}
             >
-              {expanded ? '收起' : '查看更多'}
+              {expanded ? t('mediaInfo.collapse') : t('common.viewMore')}
               {expanded ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
             </Button>
           )}
@@ -482,7 +483,8 @@ export default function MediaHighlightsPanel({ mediaId, isAdmin }: MediaHighligh
                       onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); void handleExport(item) } }}
                     >
                       {exportingIds.has(item.id) ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}
-                      导出
+                      
+                      {t('importExport.export')}
                     </span>
                   )}
                 </div>

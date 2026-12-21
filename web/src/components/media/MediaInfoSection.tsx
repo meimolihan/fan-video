@@ -4,7 +4,7 @@ import type { Media, MediaPlayInfo, MediaPerson } from '@/types'
 import { Button, EmptyState, Tag } from '@/components/design-system'
 import { ChevronDown, ChevronUp, ExternalLink, FileText } from 'lucide-react'
 import clsx from 'clsx'
-import { useTranslation } from '@/i18n'
+import {useTranslation} from '@/i18n'
 
 interface MediaInfoSectionProps {
   media: Media
@@ -157,7 +157,7 @@ export default function MediaInfoSection({ media, playInfo: _playInfo, persons }
         <EmptyState
           className="nv-detail-tab-empty-state"
           icon={<FileText size={23} aria-hidden="true" />}
-          title="暂无简介"
+          title={t('media.noOverview')}
           description="当前媒体暂未提供剧情简介或相关文字信息。"
         />
       )}

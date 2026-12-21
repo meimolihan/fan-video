@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Film, Heart, Play, RotateCcw } from 'lucide-react'
 import { streamApi } from '@/api'
-import { useTranslation } from '@/i18n'
+import {useTranslation} from '@/i18n'
 import type { RecommendedMedia, MixedItem, Media } from '@/types'
 import { usePosterVersion } from '@/stores/mediaRefresh'
 import { Button, buttonClassName } from '@/components/design-system'
@@ -196,7 +196,7 @@ export default function HeroCarousel({
   const manualItems = useMemo(
     () =>
       (featuredItems || [])
-        .map((item) => mixedItemToRecommended(item, '手动精选'))
+        .map((item) => mixedItemToRecommended(item, t('media.manualFeatured')))
         .filter((item): item is RecommendedMedia => item !== null),
     [featuredItems],
   )
@@ -429,7 +429,7 @@ export default function HeroCarousel({
                       data-size="lg"
                     >
                       <Play size={16} fill="currentColor" aria-hidden="true" />
-                      {watchState ? '继续播放' : t('home.playNow')}
+                      {watchState ? t('hero.continuePlaySimple') : t('home.playNow')}
                     </Link>
                     <Link
                       to={`${playLink}?restart=1`}
@@ -438,7 +438,8 @@ export default function HeroCarousel({
                       data-size="lg"
                     >
                       <RotateCcw size={15} aria-hidden="true" />
-                      从头播放
+                      
+                      {t('media.playFromStart')}
                     </Link>
                     <Link
                       to="/favorites"
@@ -447,7 +448,8 @@ export default function HeroCarousel({
                       data-size="lg"
                     >
                       <Heart size={15} aria-hidden="true" />
-                      收藏
+                      
+                      {t('media.favorite')}
                     </Link>
                   </>
                 )}
@@ -465,7 +467,7 @@ export default function HeroCarousel({
             iconOnly
             onClick={goPrev}
             className="nv-home-hero-arrow nv-home-hero-arrow--left"
-            aria-label="上一个"
+            aria-label={t('media.previous')}
           >
             <ChevronLeft size={18} aria-hidden="true" />
           </Button>
@@ -475,7 +477,7 @@ export default function HeroCarousel({
             iconOnly
             onClick={goNext}
             className="nv-home-hero-arrow nv-home-hero-arrow--right"
-            aria-label="下一个"
+            aria-label={t('media.next')}
           >
             <ChevronRight size={18} aria-hidden="true" />
           </Button>
@@ -483,7 +485,7 @@ export default function HeroCarousel({
       )}
 
       {items.length > 1 && (
-        <div className="nv-home-hero-dots" role="tablist" aria-label="精选内容">
+        <div className="nv-home-hero-dots" role="tablist" aria-label={t('media.featuredContent')}>
           {items.map((recommendation, index) => (
             <button
               key={recommendation.media.id}

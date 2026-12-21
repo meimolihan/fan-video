@@ -1,4 +1,9 @@
 export { MediaArtwork, type MediaArtworkProps, type MediaArtworkRatio } from './media/MediaArtwork'
+export {
+  NoArtworkPlaceholder,
+  type NoArtworkPlaceholderProps,
+  type NoArtworkIcon,
+} from './media/NoArtworkPlaceholder'
 export { MediaRail, type MediaRailProps } from './media/MediaRail'
 export { HeroContent, type HeroContentProps, type HeroHeadingLevel } from './media/HeroContent'
 export { MediaHeroContent, type MediaHeroContentProps } from './media/MediaHeroContent'

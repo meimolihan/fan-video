@@ -1,4 +1,5 @@
 import type { FileManagerStats } from '@/types'
+import { t } from '@/i18n'
 import {
   AlertCircle,
   AlertTriangle,
@@ -45,10 +46,10 @@ function toneClassName(tone: TagTone = 'neutral') {
 export default function FileStatsBar({ stats }: FileStatsBarProps) {
   const items: StatItem[] = [
     { label: '总文件', value: stats.total_files, icon: FileVideo, tone: 'brand' },
-    { label: '视频', value: stats.movie_count, icon: Film },
-    { label: '剧集', value: stats.episode_count, icon: Tv },
-    { label: '有元数据', value: stats.scraped_count, icon: Check, tone: 'success' },
-    { label: '无元数据', value: stats.unscraped_count, icon: AlertCircle, tone: 'warning' },
+    { label: t('media.movie'), value: stats.movie_count, icon: Film },
+    { label: t('media.episode'), value: stats.episode_count, icon: Tv },
+    { label: t('common.hasMetadata'), value: stats.scraped_count, icon: Check, tone: 'success' },
+    { label: t('common.noMetadata'), value: stats.unscraped_count, icon: AlertCircle, tone: 'warning' },
     { label: '总大小', value: formatFileSize(stats.total_size_bytes), icon: HardDrive },
     { label: '近 7 天导入', value: stats.recent_imports, icon: Download },
     { label: '操作记录', value: stats.recent_operations, icon: FileText },

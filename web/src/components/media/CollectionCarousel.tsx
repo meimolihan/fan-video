@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { t } from '@/i18n'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ChevronDown,
@@ -66,7 +67,8 @@ export default function CollectionCarousel({ mediaId }: CollectionCarouselProps)
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <h3 id="collection-carousel-title" className="inline-flex items-center gap-2 text-base font-semibold text-[var(--nv-text-primary)]">
             <Layers size={17} className="text-[var(--nv-action-primary)]" aria-hidden="true" />
-            系列合集
+            
+            {t('media.seriesCollection')}
           </h3>
 
           <Link
@@ -115,7 +117,7 @@ export default function CollectionCarousel({ mediaId }: CollectionCarouselProps)
           className="scrollbar-hide flex gap-4 overflow-x-auto pb-2"
           style={{ scrollbarWidth: 'none' }}
           role="list"
-          aria-label="系列合集电影列表"
+          aria-label={t('media.seriesCollectionMovies')}
         >
           {movies.map((item) => (
             <CollectionCard
@@ -131,7 +133,7 @@ export default function CollectionCarousel({ mediaId }: CollectionCarouselProps)
       )}
 
       {expanded && (
-        <div className="space-y-2" role="list" aria-label="系列合集电影列表">
+        <div className="space-y-2" role="list" aria-label={t('media.seriesCollectionMovies')}>
           {movies.map((item, index) => (
             <CollectionListItem
               key={item.id}
@@ -183,7 +185,8 @@ function CollectionCard({
 
         {isCurrent && (
           <Tag tone="brand" className="absolute left-1.5 top-1.5 z-30">
-            当前
+            
+            {t('common.current')}
           </Tag>
         )}
 
@@ -265,7 +268,7 @@ function CollectionListItem({
             <h4 className={`truncate text-sm font-semibold ${isCurrent ? 'text-[var(--nv-action-primary)]' : 'text-[var(--nv-text-primary)] group-hover:text-[var(--nv-action-primary)]'}`}>
               {item.title}
             </h4>
-            {isCurrent && <Tag tone="brand">当前</Tag>}
+            {isCurrent && <Tag tone="brand">{t('common.current')}</Tag>}
           </div>
 
           <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[var(--nv-text-tertiary)]">

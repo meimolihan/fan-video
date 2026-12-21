@@ -7,7 +7,7 @@ import { useToast } from '@/components/Toast'
 import { Button, Tag, buttonClassName } from '@/components/design-system'
 import { HeroContent, MediaArtwork } from '@/ui'
 import PosterImage from '@/components/PosterImage'
-import { useTranslation } from '@/i18n'
+import {useTranslation} from '@/i18n'
 import { formatDuration } from '@/utils/format'
 import type { Media, MediaPlayInfo, Playlist, WatchHistory } from '@/types'
 import {

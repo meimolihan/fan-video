@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '@/i18n'
 import {
   Check,
   ChevronsUpDown,
@@ -144,10 +145,10 @@ export default function RenameModal({ selectedCount, selectedIds, onClose, onSuc
   }
 
   return (
-    <Modal open onClose={onClose} size="lg" ariaLabel="批量重命名">
+    <Modal open onClose={onClose} size="lg" ariaLabel={t('common.batchRename')}>
       <div className="flex min-h-0 flex-1 flex-col">
         <ModalHeader
-          title="批量重命名"
+          title={t('common.batchRename')}
           description={`为已选择的 ${selectedCount} 个文件生成新标题，确认预览后再执行。此操作只更新媒体记录标题，不移动磁盘文件。`}
           icon={<Wand2 size={18} aria-hidden="true" />}
           onClose={onClose}
@@ -155,8 +156,8 @@ export default function RenameModal({ selectedCount, selectedIds, onClose, onSuc
 
         <ModalBody className="space-y-5">
           <section>
-            <div className="mb-2 text-xs font-medium text-[var(--nv-text-tertiary)]">重命名方式</div>
-            <div className="grid border-y border-[var(--nv-border-subtle)] sm:grid-cols-2 sm:divide-x sm:divide-[var(--nv-border-subtle)]" role="group" aria-label="重命名方式">
+            <div className="mb-2 text-xs font-medium text-[var(--nv-text-tertiary)]">{t('common.renameMode')}</div>
+            <div className="grid border-y border-[var(--nv-border-subtle)] sm:grid-cols-2 sm:divide-x sm:divide-[var(--nv-border-subtle)]" role="group" aria-label={t('common.renameMode')}>
               <button
                 type="button"
                 onClick={() => handleModeChange(false)}
@@ -190,14 +191,14 @@ export default function RenameModal({ selectedCount, selectedIds, onClose, onSuc
           {!useAIRename ? (
             <section className="space-y-3">
               <label className="block space-y-1.5">
-                <span className="text-xs font-medium text-[var(--nv-text-tertiary)]">命名模板</span>
+                <span className="text-xs font-medium text-[var(--nv-text-tertiary)]">{t('common.nameTemplate')}</span>
                 <Input
                   type="text"
                   value={renameTemplate}
                   onChange={(event) => handleTemplateChange(event.target.value)}
                   className="font-mono"
                   disabled={renaming}
-                  aria-label="命名模板"
+                  aria-label={t('common.nameTemplate')}
                 />
               </label>
 
@@ -329,7 +330,7 @@ export default function RenameModal({ selectedCount, selectedIds, onClose, onSuc
 
         <ModalFooter>
           <div className="mr-auto hidden text-xs text-[var(--nv-text-tertiary)] sm:block">已选择 {selectedCount} 个文件</div>
-          <Button type="button" variant="ghost" onClick={onClose} disabled={renaming}>取消</Button>
+          <Button type="button" variant="ghost" onClick={onClose} disabled={renaming}>{t('common.cancel')}</Button>
           <Button type="button" variant="primary" loading={renaming} onClick={() => void handleExecute()} disabled={renamePreviews.length === 0}>
             {renaming
               ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />

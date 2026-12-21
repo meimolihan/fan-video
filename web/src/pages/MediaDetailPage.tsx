@@ -33,7 +33,7 @@ import SubtitleManager from '@/components/SubtitleManager'
 import ConfirmDialog from '@/components/design-system/ConfirmDialog'
 import { Button, EmptyState } from '@/components/design-system'
 import { DetailTabs } from '@/ui'
-import { useTranslation } from '@/i18n'
+import {useTranslation} from '@/i18n'
 import { formatErrMsg } from '@/utils/error'
 import { invalidateMediaListCaches } from '@/utils/invalidateMediaCaches'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -113,11 +113,11 @@ export default function MediaDetailPage() {
   }, [])
 
   const allDetailTabs = [
-    { value: 'overview' as DetailTab, label: '简介', panelId: 'detail-overview', tabId: 'detail-tab-overview' },
-    { value: 'cast' as DetailTab, label: '演职人员', panelId: 'detail-cast', tabId: 'detail-tab-cast' },
+    { value: 'overview' as DetailTab, label: t('media.overview'), panelId: 'detail-overview', tabId: 'detail-tab-overview' },
+    { value: 'cast' as DetailTab, label: t('castGrid.title'), panelId: 'detail-cast', tabId: 'detail-tab-cast' },
     { value: 'highlights' as DetailTab, label: '片段', panelId: 'detail-highlights', tabId: 'detail-tab-highlights' },
     { value: 'tech' as DetailTab, label: '技术规格', panelId: 'detail-tech', tabId: 'detail-tab-tech' },
-    { value: 'subtitles' as DetailTab, label: '字幕', panelId: 'detail-subtitles', tabId: 'detail-tab-subtitles' },
+    { value: 'subtitles' as DetailTab, label: t('player.subtitle'), panelId: 'detail-subtitles', tabId: 'detail-tab-subtitles' },
     { value: 'related' as DetailTab, label: '相关推荐', panelId: 'detail-related', tabId: 'detail-tab-related' },
   ]
   const detailTabs = allDetailTabs.filter((tab) => (tab.value !== 'overview' || !hideOverview) && (tab.value !== 'cast' || !hideCast))
@@ -380,14 +380,15 @@ export default function MediaDetailPage() {
             if (window.history.length > 1) navigate(-1)
             else navigate('/')
           }}
-          aria-label="返回"
+          aria-label={t('common.back')}
         >
           <ChevronLeft size={15} aria-hidden="true" />
-          返回
+          
+          {t('common.back')}
         </Button>
 
         <div className="nv-detail-breadcrumb" title={`影视库 / ${breadcrumbLabel}`}>
-          <span>影视库</span>
+          <span>{t('nav.mediaLibrary')}</span>
           <span aria-hidden="true">/</span>
           <strong>{breadcrumbLabel}</strong>
         </div>
@@ -398,7 +399,8 @@ export default function MediaDetailPage() {
           <div className="nv-detail-admin-actions">
             <Button type="button" variant="ghost" size="sm" onClick={handleEditMetadata}>
               <Pencil size={14} aria-hidden="true" />
-              编辑元数据
+              
+              {t('hero.editMetadata')}
             </Button>
             <Button type="button" variant="ghost" size="sm" onClick={handleRefreshMetadata} disabled={scraping}>
               <RefreshCw size={14} className={scraping ? 'animate-spin' : undefined} aria-hidden="true" />
@@ -471,7 +473,7 @@ export default function MediaDetailPage() {
                 <div className="nv-detail-subtitle-tab">
                   <div className="nv-detail-subtitle-tab-copy">
                     <span className="nv-detail-subtitle-tab-eyebrow">SUBTITLES</span>
-                    <h2>字幕</h2>
+                    <h2>{t('player.subtitle')}</h2>
                     <p>已检测到 {embeddedSubtitleCount + externalSubtitleCount} 个字幕来源，可查看内嵌与外挂字幕并管理文本字幕提取。</p>
                   </div>
                   <Button type="button" variant="secondary" size="sm" onClick={() => setShowSubtitleManager(true)}>管理字幕</Button>

@@ -9,6 +9,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
+import { t } from '@/i18n'
 import { createPortal } from 'react-dom'
 import { AlertTriangle, CheckCircle2, HelpCircle, Info, X, XCircle } from 'lucide-react'
 import { Button, Input, Textarea } from '@/components/design-system'
@@ -141,7 +142,7 @@ function DialogShell({ state, onClose }: { state: DialogState; onClose: (result:
         aria-label={options.title || '对话框'}
       >
         {dismissible && (
-          <Button type="button" variant="ghost" size="sm" iconOnly aria-label="关闭" onClick={dismiss} className="absolute right-3 top-3 z-10">
+          <Button type="button" variant="ghost" size="sm" iconOnly aria-label={t('common.close')} onClick={dismiss} className="absolute right-3 top-3 z-10">
             <X size={16} aria-hidden="true" />
           </Button>
         )}
@@ -172,8 +173,8 @@ function ConfirmBody({ options, variant, onClose }: { options: ConfirmOptions; v
     <div className="p-5">
       <DialogHeader options={options} variant={variant} />
       <div className="mt-5 flex items-center justify-end gap-2">
-        <Button type="button" variant="ghost" onClick={() => onClose(false)}>{options.cancelText ?? '取消'}</Button>
-        <Button ref={confirmRef} type="button" variant={actionVariant(variant)} onClick={() => onClose(true)}>{options.confirmText ?? '确定'}</Button>
+        <Button type="button" variant="ghost" onClick={() => onClose(false)}>{options.cancelText ?? t('common.cancel')}</Button>
+        <Button ref={confirmRef} type="button" variant={actionVariant(variant)} onClick={() => onClose(true)}>{options.confirmText ?? t('common.confirmText')}</Button>
       </div>
     </div>
   )
@@ -186,7 +187,7 @@ function AlertBody({ options, variant, onClose }: { options: AlertOptions; varia
     <div className="p-5">
       <DialogHeader options={options} variant={variant} />
       <div className="mt-5 flex items-center justify-end">
-        <Button ref={okRef} type="button" variant={actionVariant(variant)} onClick={() => onClose(undefined)}>{options.okText ?? '知道了'}</Button>
+        <Button ref={okRef} type="button" variant={actionVariant(variant)} onClick={() => onClose(undefined)}>{options.okText ?? t('common.gotIt')}</Button>
       </div>
     </div>
   )
@@ -241,8 +242,8 @@ function PromptBody({ options, variant, onClose }: { options: PromptOptions; var
         {error && <p className="mt-1.5 text-[11px] text-[var(--nv-status-danger)]">{error}</p>}
       </div>
       <div className="mt-5 flex items-center justify-end gap-2">
-        <Button type="button" variant="ghost" onClick={() => onClose(null)}>{options.cancelText ?? '取消'}</Button>
-        <Button type="button" variant={actionVariant(variant)} onClick={submit}>{options.confirmText ?? '确定'}</Button>
+        <Button type="button" variant="ghost" onClick={() => onClose(null)}>{options.cancelText ?? t('common.cancel')}</Button>
+        <Button type="button" variant={actionVariant(variant)} onClick={submit}>{options.confirmText ?? t('common.confirmText')}</Button>
       </div>
     </div>
   )

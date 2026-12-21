@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
+import { t } from '@/i18n'
 import {
   Check,
   CheckSquare,
@@ -153,12 +154,12 @@ export default function ScanDirectoryModal({ libraries, onClose, onSuccess }: Sc
       open
       onClose={onClose}
       size="lg"
-      ariaLabel="扫描目录导入"
+      ariaLabel={t('common.scanDirImport')}
       panelClassName="max-w-3xl"
     >
       <div className="flex min-h-0 flex-1 flex-col">
         <ModalHeader
-          title="扫描目录导入"
+          title={t('common.scanDirImport')}
           description="扫描服务器可访问的目录，选择未导入的视频后批量加入媒体库。"
           icon={<ScanLine size={18} aria-hidden="true" />}
           onClose={onClose}
@@ -185,21 +186,21 @@ export default function ScanDirectoryModal({ libraries, onClose, onSuccess }: Sc
               {scanning
                 ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
                 : <Search size={15} aria-hidden="true" />}
-              {scanning ? '扫描中...' : '扫描'}
+              {scanning ? t('library.scanning') : t('library.scan')}
             </Button>
           </form>
 
           <div className="grid gap-3 sm:grid-cols-[minmax(0,10rem)_minmax(0,14rem)_1fr] sm:items-end">
             <label className="block space-y-1.5">
-              <span className="text-xs font-medium text-[var(--nv-text-tertiary)]">媒体类型</span>
+              <span className="text-xs font-medium text-[var(--nv-text-tertiary)]">{t('common.mediaType')}</span>
               <Select
                 value={importMediaType}
                 onChange={(event) => setImportMediaType(event.target.value)}
                 className="w-full"
                 disabled={importing}
               >
-                <option value="movie">视频</option>
-                <option value="episode">剧集</option>
+                <option value="movie">{t('media.movie')}</option>
+                <option value="episode">{t('media.episode')}</option>
               </Select>
             </label>
 
@@ -220,7 +221,7 @@ export default function ScanDirectoryModal({ libraries, onClose, onSuccess }: Sc
 
             {scannedFiles.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 pb-0.5 text-xs text-[var(--nv-text-tertiary)]">
-                <span>找到 {scannedFiles.length} 个视频文件</span>
+                <span>{t('search.found')} {scannedFiles.length} 个视频文件</span>
                 <span aria-hidden="true">·</span>
                 <span>已选 {scanSelectedPaths.size} 个</span>
               </div>
@@ -241,7 +242,7 @@ export default function ScanDirectoryModal({ libraries, onClose, onSuccess }: Sc
                     {allUnimportedSelected
                       ? <CheckSquare size={15} aria-hidden="true" />
                       : <Square size={15} aria-hidden="true" />}
-                    {allUnimportedSelected ? '取消全选' : '全选未导入'}
+                    {allUnimportedSelected ? t('common.deselectAll') : '全选未导入'}
                   </Button>
                   <span className="text-xs text-[var(--nv-text-tertiary)]">
                     {unimportedPaths.length} 个可导入
@@ -262,7 +263,7 @@ export default function ScanDirectoryModal({ libraries, onClose, onSuccess }: Sc
                             type="button"
                             onClick={() => toggleFile(file)}
                             disabled={file.imported || importing}
-                            aria-label={file.imported ? `${file.name} 已导入` : `${selected ? '取消选择' : '选择'} ${file.name}`}
+                            aria-label={file.imported ? `${file.name} 已导入` : `${selected ? t('common.deselect') : '选择'} ${file.name}`}
                             aria-pressed={file.imported ? undefined : selected}
                             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--nv-radius-control)] text-[var(--nv-text-tertiary)] transition-colors hover:bg-[var(--nv-bg-hover)] hover:text-[var(--nv-text-primary)] focus-visible:outline-none focus-visible:shadow-[var(--nv-shadow-focus)] disabled:cursor-not-allowed disabled:opacity-60"
                           >
@@ -310,7 +311,8 @@ export default function ScanDirectoryModal({ libraries, onClose, onSuccess }: Sc
 
         <ModalFooter>
           <Button type="button" variant="ghost" onClick={onClose} disabled={importing}>
-            取消
+            
+            {t('common.cancel')}
           </Button>
           <Button
             type="button"
@@ -322,7 +324,7 @@ export default function ScanDirectoryModal({ libraries, onClose, onSuccess }: Sc
             {importing
               ? <Loader2 size={15} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
               : <Upload size={15} aria-hidden="true" />}
-            {importing ? '导入中...' : `导入选中 (${scanSelectedPaths.size})`}
+            {importing ? t('common.importing') : `导入选中 (${scanSelectedPaths.size})`}
           </Button>
         </ModalFooter>
       </div>
